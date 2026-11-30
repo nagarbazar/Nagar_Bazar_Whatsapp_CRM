@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Lead CRM — Agent & Admin Panel</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-light: #ecfdf5;
+      --accent: #2563eb;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .agent-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.875rem;
+    }
+
+    .agent-pill {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-logout {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .btn-logout:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 28px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .login-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    input[readonly] {
+      background: var(--surface-alt);
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-row input {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Quick Note Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .chip:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    /* Status & Alert Banners */
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .banner-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    .banner-success {
+      background: var(--primary-light);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .banner-warn {
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .banner-error {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    /* Lead Status Badge */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-new { background: #dbeafe; color: #1e40af; }
+    .badge-time { background: #fef3c7; color: #92400e; }
+    .badge-knock { background: #e0e7ff; color: #3730a3; }
+    .badge-ordered { background: #d1fae5; color: #065f46; }
+    .badge-no { background: #fee2e2; color: #991b1b; }
+
+    /* History Log Timeline */
+    .history-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      background: #fff;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      line-height: 1.45;
+    }
+
+    .history-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .meta-item {
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 2px;
+    }
+
+    .session-list {
+      list-style: none;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .session-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .session-list li:hover {
+      background: var(--surface-alt);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span>WhatsApp Lead CRM</span>
+      <span class="brand-badge">LIVE SYNC</span>
+    </div>
+    <div id="agentBar" class="agent-bar hidden">
+      <div class="agent-pill">
+        <strong id="displayAgentId">NB00</strong>
+        <span>•</span>
+        <span id="displayAgentName">Agent</span>
+        <span id="displayAgentPage" style="opacity:0.8; font-size:0.78rem;"></span>
+      </div>
+      <button type="button" class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Login Section -->
+  <main id="loginSection" class="login-wrapper">
+    <div class="login-card">
+      <h2>Agent Login</h2>
+      <p>Sign in with your Agent ID and Password to manage WhatsApp leads.</p>
+
+      <div id="loginAlert" class="banner banner-error"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginAgentId">Agent ID</label>
+          <input type="text" id="loginAgentId" placeholder="e.g. NB01" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Main CRM Workspace -->
+  <main id="crmSection" class="workspace hidden">
+
+    <!-- Left Column: Search & Lead Entry/Update Form -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Lead Lookup &amp; Status Update</div>
+        <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="resetLeadForm()">Clear / New</button>
+      </div>
+
+      <!-- Phone Search -->
+      <div class="form-group">
+        <label for="searchPhone">WhatsApp Phone Number (Local 01... or International +...)</label>
+        <div class="search-row">
+          <input type="text" id="searchPhone" placeholder="017XXXXXXXX or +91..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchLead();}" />
+          <button type="button" id="searchBtn" class="btn btn-primary" onclick="searchLead()">Search</button>
+        </div>
+      </div>
+
+      <div id="leadAlert" class="banner"></div>
+
+      <!-- Lead Details Form -->
+      <form id="leadForm" onsubmit="saveLead(event)">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="phoneField">Phone Number (Plain Text)</label>
+            <input type="text" id="phoneField" readonly required placeholder="Search number first" />
+          </div>
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input type="text" id="customerName" placeholder="Customer full name" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="genderField">Gender</label>
+            <select id="genderField">
+              <option value="">-- Select --</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ageField">Baby Age / Weight</label>
+            <input type="text" id="ageField" placeholder="e.g. baby 8m or 11kg" />
+          </div>
+          <div class="form-group">
+            <label for="childField">Child Info</label>
+            <input type="text" id="childField" placeholder="e.g. 1 Child (8m)" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="pageSource">Page Source</label>
+            <select id="pageSource">
+              <option value="Bismillah Page">Bismillah Page</option>
+              <option value="Meena Diaper Page">Meena Diaper Page</option>
+              <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="statusField">Current Status *</label>
+            <select id="statusField" required onchange="handleStatusChange()">
+              <option value="New enroll">New enroll</option>
+              <option value="Customer wants time">Customer wants time</option>
+              <option value="Will be knocked soon">Will be knocked soon</option>
+              <option value="Ordered">Ordered</option>
+              <option value="Not interested">Not interested</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="followupDate">Next Follow-up Date</label>
+            <input type="date" id="followupDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteField">Conversation / Order Note *</label>
+          <div class="chip-row">
+            <button type="button" class="chip" onclick="setQuickNote('Size & weight asked')">Size &amp; weight asked</button>
+            <button type="button" class="chip" onclick="setQuickNote('Price & package shared')">Price &amp; package shared</button>
+            <button type="button" class="chip" onclick="setQuickNote('Customer will confirm later')">Customer will confirm later</button>
+            <button type="button" class="chip" onclick="setQuickNote('Order confirmed (COD) - L 100 pcs')">Order confirmed (COD) - L 100 pcs</button>
+            <button type="button" class="chip" onclick="setQuickNote('Order confirmed (COD) - M 100 pcs')">Order confirmed (COD) - M 100 pcs</button>
+            <button type="button" class="chip" onclick="setQuickNote('Outside Dhaka delivery time asked')">Outside Dhaka delivery time asked</button>
+          </div>
+          <textarea id="noteField" rows="3" required placeholder="Enter call/chat summary, size, quantity, or COD details..."></textarea>
+        </div>
+
+        <button type="submit" id="saveBtn" class="btn btn-primary btn-full">Save &amp; Sync to Google Sheet</button>
+      </form>
+    </section>
+
+    <!-- Right Column: Lead Summary, History Timeline & Session Activity -->
+    <aside style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Customer Profile &amp; Audit Timeline</div>
+          <span id="currentStatusBadge" class="badge badge-new">NEW LEAD</span>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>First Knock</span>
+            <strong id="metaFirstKnock">—</strong>
+          </div>
+          <div class="meta-item">
+            <span>First Agent</span>
+            <strong id="metaFirstAgent">—</strong>
+          </div>
+          <div class="meta-item">
+            <span>Last Updated</span>
+            <strong id="metaLastUpdated">—</strong>
+          </div>
+          <div class="meta-item">
+            <span>Converted Info</span>
+            <strong id="metaConverted">—</strong>
+          </div>
+        </div>
+
+        <label style="margin-bottom: 8px;">Interaction History Log</label>
+        <div id="historyBox" class="history-box">
+          <p style="color: var(--muted); text-align: center; padding: 24px 10px;">
+            Search a phone number to view previous interactions or enroll a new lead.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Session Updates</div>
+          <span id="sessionCount" class="badge badge-ordered">0 Saved</span>
+        </div>
+        <ul id="sessionList" class="session-list">
+          <li style="color: var(--muted); justify-content: center; cursor: default;">No leads updated in this session yet.</li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // GOOGLE APPS SCRIPT WEB APP URL (New Copy)
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJGyJ3hamS6_wxET8O6r-OCISvTWVRRVp4VLPmuhjQRdl-kn7HbFsgfNFboj1IN_MVPw/exec";
+
+    let currentAgent = null;
+    let sessionLogs = [];
+
+    // Restore saved login session on page load
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem("crm_agent_session");
+      if (saved) {
+        try {
+          currentAgent = JSON.parse(saved);
+          showWorkspace();
+        } catch (e) {
+          localStorage.removeItem("crm_agent_session");
+        }
+      }
+    });
+
+    // Normalize Bangladeshi & International WhatsApp numbers without losing leading 0 or +
+    function normalizePhone(raw) {
+      if (!raw) return "";
+      let cleaned = String(raw).trim().replace(/[\s\-()]/g, "");
+      if (cleaned.startsWith("+8801")) {
+        cleaned = "0" + cleaned.slice(4);
+      } else if (cleaned.startsWith("8801") && cleaned.length === 13) {
+        cleaned = "0" + cleaned.slice(3);
+      } else if (/^1[3-9]\d{8}$/.test(cleaned)) {
+        cleaned = "0" + cleaned;
+      }
+      return cleaned;
+    }
+
+    // Helper for Apps Script POST requests (text/plain avoids CORS preflight issues)
+    async function callAppsScript(payload) {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        throw new Error("Invalid server response. Make sure Apps Script is deployed as Web App with 'Who has access: Anyone'.");
+      }
+    }
+
+    // Handle Agent Login
+    async function handleLogin(e) {
+      e.preventDefault();
+      const agentId = document.getElementById("loginAgentId").value.trim().toUpperCase();
+      const password = document.getElementById("loginPassword").value.trim();
+      const btn = document.getElementById("loginBtn");
+      const alertBox = document.getElementById("loginAlert");
+
+      alertBox.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        const res = await callAppsScript({
+          action: "login",
+          agentId: agentId,
+          password: password
+        });
+
+        if (res && (res.success || res.status === "success")) {
+          currentAgent = {
+            agentId: res.agentId || agentId,
+            agentName: res.agentName || res.name || agentId,
+            workedOn: res.workedOn || res.page || ""
+          };
+          localStorage.setItem("crm_agent_session", JSON.stringify(currentAgent));
+          showWorkspace();
+        } else {
+          alertBox.textContent = (res && res.message) ? res.message : "Invalid Agent ID or Password.";
+          alertBox.classList.add("show");
+        }
+      } catch (err) {
+        alertBox.textContent = err.message || "Connection error with Apps Script.";
+        alertBox.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    }
+
+    function showWorkspace() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("crmSection").classList.remove("hidden");
+      document.getElementById("agentBar").classList.remove("hidden");
+
+      document.getElementById("displayAgentId").textContent = currentAgent.agentId;
+      document.getElementById("displayAgentName").textContent = currentAgent.agentName;
+      document.getElementById("displayAgentPage").textContent = currentAgent.workedOn ? `(${currentAgent.workedOn})` : "";
+
+      if (currentAgent.workedOn) {
+        const pageSelect = document.getElementById("pageSource");
+        for (let opt of pageSelect.options) {
+          if (opt.value.toLowerCase() === currentAgent.workedOn.toLowerCase()) {
+            pageSelect.value = opt.value;
+            break;
+          }
+        }
+      }
+      document.getElementById("searchPhone").focus();
+    }
+
+    function logout() {
+      localStorage.removeItem("crm_agent_session");
+      currentAgent = null;
+      document.getElementById("crmSection").classList.add("hidden");
+      document.getElementById("agentBar").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+    }
+
+    function showLeadBanner(type, message) {
+      const el = document.getElementById("leadAlert");
+      el.className = `banner banner-${type} show`;
+      el.textContent = message;
+    }
+
+    // Search Phone in Leads_Master
+    async function searchLead() {
+      const rawInput = document.getElementById("searchPhone").value;
+      const phone = normalizePhone(rawInput);
+      if (!phone || phone.length < 7) {
+        showLeadBanner("error", "Please enter a valid WhatsApp phone number.");
+        return;
+      }
+
+      document.getElementById("searchPhone").value = phone;
+      const btn = document.getElementById("searchBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      showLeadBanner("info", `Checking records for ${phone}...`);
+
+      try {
+        const res = await callAppsScript({
+          action: "search",
+          phone: phone,
+          agentId: currentAgent.agentId
+        });
+
+        document.getElementById("phoneField").value = phone;
+
+        if (res && res.found && res.lead) {
+          const lead = res.lead;
+          document.getElementById("customerName").value = lead.Customer_Name || lead.customerName || "";
+          document.getElementById("genderField").value = lead.Gender || lead.gender || "";
+          document.getElementById("ageField").value = lead.Age || lead.age || "";
+          document.getElementById("childField").value = lead.Child || lead.child || "";
+          if (lead.Page_Source || lead.pageSource) {
+            document.getElementById("pageSource").value = lead.Page_Source || lead.pageSource;
+          }
+          document.getElementById("statusField").value = lead.Current_Status || lead.currentStatus || "New enroll";
+          document.getElementById("noteField").value = "";
+
+          // Populate Metadata
+          document.getElementById("metaFirstKnock").textContent = lead["First_Knock_Date & Time"] || lead.firstKnock || "—";
+          document.getElementById("metaFirstAgent").textContent = lead.First_Agent_Name ? `${lead.First_Agent_ID} - ${lead.First_Agent_Name}` : (lead.First_Agent_ID || "—");
+          document.getElementById("metaLastUpdated").textContent = lead["Last_Updated_Date & Time"] || lead.lastUpdated || "—";
+          document.getElementById("metaConverted").textContent = lead.Converted_Date ? `${lead.Converted_Date} (${lead.Converted_By_Name || lead.Converted_By_ID})` : "Not yet";
+
+          updateStatusBadge(document.getElementById("statusField").value);
+          renderHistoryLog(lead.History_Log || lead.historyLog || "");
+          showLeadBanner("warn", `Existing lead found (${document.getElementById("statusField").value}). Add a new note and save to update.`);
+        } else {
+          // New Lead
+          document.getElementById("customerName").value = "";
+          document.getElementById("genderField").value = "";
+          document.getElementById("ageField").value = "";
+          document.getElementById("childField").value = "";
+          document.getElementById("statusField").value = "New enroll";
+          document.getElementById("followupDate").value = "";
+          document.getElementById("noteField").value = "";
+
+          document.getElementById("metaFirstKnock").textContent = "New Entry";
+          document.getElementById("metaFirstAgent").textContent = `${currentAgent.agentId} - ${currentAgent.agentName}`;
+          document.getElementById("metaLastUpdated").textContent = "—";
+          document.getElementById("metaConverted").textContent = "—";
+
+          updateStatusBadge("New enroll");
+          renderHistoryLog("");
+          showLeadBanner("success", `New number (${phone}). Fill in details below to enroll.`);
+        }
+      } catch (err) {
+        showLeadBanner("error", err.message || "Failed to search lead.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search";
+      }
+    }
+
+    // Save / Update Lead to Leads_Master & History_Audit
+    async function saveLead(e) {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById("phoneField").value || document.getElementById("searchPhone").value);
+      if (!phone) {
+        showLeadBanner("error", "Search or enter a phone number first.");
+        return;
+      }
+
+      const payload = {
+        action: "save",
+        phone: phone,
+        customerName: document.getElementById("customerName").value.trim(),
+        gender: document.getElementById("genderField").value,
+        age: document.getElementById("ageField").value.trim(),
+        child: document.getElementById("childField").value.trim(),
+        pageSource: document.getElementById("pageSource").value,
+        status: document.getElementById("statusField").value,
+        nextFollowup: document.getElementById("followupDate").value,
+        note: document.getElementById("noteField").value.trim(),
+        agentId: currentAgent.agentId,
+        agentName: currentAgent.agentName
+      };
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving to Sheet...";
+
+      try {
+        const res = await callAppsScript(payload);
+        if (res && (res.success || res.status === "success")) {
+          showLeadBanner("success", `Saved! ${phone} updated as "${payload.status}".`);
+          updateStatusBadge(payload.status);
+
+          if (res.lead && res.lead.History_Log) {
+            renderHistoryLog(res.lead.History_Log);
+          } else {
+            const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            const existing = document.getElementById("historyBox").innerText.includes("Search a phone")
+              ? ""
+              : document.getElementById("historyBox").dataset.raw || "";
+            const newLine = `[Today ${stamp} | ${currentAgent.agentId}-${currentAgent.agentName}] ${payload.status} — ${payload.note}`;
+            renderHistoryLog(existing ? `${existing}\n${newLine}` : newLine);
+          }
+
+          addSessionLog(phone, payload.customerName, payload.status);
+          document.getElementById("noteField").value = "";
+        } else {
+          showLeadBanner("error", (res && res.message) ? res.message : "Could not save lead.");
+        }
+      } catch (err) {
+        showLeadBanner("error", err.message || "Error saving data to Google Sheet.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save & Sync to Google Sheet";
+      }
+    }
+
+    function handleStatusChange() {
+      const status = document.getElementById("statusField").value;
+      updateStatusBadge(status);
+      const followupInput = document.getElementById("followupDate");
+      if ((status === "Customer wants time" || status === "Will be knocked soon") && !followupInput.value) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        followupInput.value = tomorrow.toISOString().split("T")[0];
+      } else if (status === "Ordered" || status === "Not interested") {
+        followupInput.value = "";
+      }
+    }
+
+    function setQuickNote(text) {
+      const noteEl = document.getElementById("noteField");
+      noteEl.value = noteEl.value ? `${noteEl.value.trim()} | ${text}` : text;
+      noteEl.focus();
+    }
+
+    function updateStatusBadge(status) {
+      const badge = document.getElementById("currentStatusBadge");
+      badge.textContent = status.toUpperCase();
+      badge.className = "badge";
+      if (status === "Ordered") badge.classList.add("badge-ordered");
+      else if (status === "Customer wants time") badge.classList.add("badge-time");
+      else if (status === "Will be knocked soon") badge.classList.add("badge-knock");
+      else if (status === "Not interested") badge.classList.add("badge-no");
+      else badge.classList.add("badge-new");
+    }
+
+    function renderHistoryLog(rawLog) {
+      const box = document.getElementById("historyBox");
+      box.dataset.raw = rawLog || "";
+      if (!rawLog || !rawLog.trim()) {
+        box.innerHTML = `<p style="color: var(--muted); text-align: center; padding: 24px 10px;">No prior interaction history for this number.</p>`;
+        return;
+      }
+      const entries = rawLog.split(/\n|\s\|\s/).filter(line => line.trim());
+      box.innerHTML = entries.reverse().map(item => `<div class="history-item">${escapeHtml(item)}</div>`).join("");
+    }
+
+    function addSessionLog(phone, name, status) {
+      sessionLogs.unshift({ phone, name: name || "Unknown", status });
+      document.getElementById("sessionCount").textContent = `${sessionLogs.length} Saved`;
+      const list = document.getElementById("sessionList");
+      list.innerHTML = sessionLogs.map(item => `
+        <li onclick="document.getElementById('searchPhone').value='${escapeHtml(item.phone)}'; searchLead();">
+          <div>
+            <strong>${escapeHtml(item.phone)}</strong>
+            <span style="color:var(--muted); margin-left:6px;">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="badge ${item.status === 'Ordered' ? 'badge-ordered' : 'badge-new'}">${escapeHtml(item.status)}</span>
+        </li>
+      `).join("");
+    }
+
+    function resetLeadForm() {
+      document.getElementById("searchPhone").value = "";
+      document.getElementById("phoneField").value = "";
+      document.getElementById("customerName").value = "";
+      document.getElementById("genderField").value = "";
+      document.getElementById("ageField").value = "";
+      document.getElementById("childField").value = "";
+      document.getElementById("statusField").value = "New enroll";
+      document.getElementById("followupDate").value = "";
+      document.getElementById("noteField").value = "";
+      document.getElementById("leadAlert").classList.remove("show");
+      document.getElementById("metaFirstKnock").textContent = "—";
+      document.getElementById("metaFirstAgent").textContent = "—";
+      document.getElementById("metaLastUpdated").textContent = "—";
+      document.getElementById("metaConverted").textContent = "—";
+      updateStatusBadge("NEW LEAD");
+      renderHistoryLog("");
+      document.getElementById("searchPhone").focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
