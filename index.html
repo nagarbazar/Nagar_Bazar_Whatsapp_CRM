@@ -80,16 +80,30 @@
     }
     .brand-title { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
     .agent-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; }
-    .agent-info strong { color: var(--primary); font-size: 0.94rem; }
+    .agent-trigger {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
+      padding: 6px 12px; border-radius: 9px; cursor: pointer; transition: 0.15s;
+    }
+    .agent-trigger:hover { background: rgba(16,185,129,0.2); border-color: var(--primary); }
+    .agent-trigger strong { color: var(--primary); font-size: 0.92rem; }
     .tag-page {
       display: inline-block; background: rgba(56,189,248,0.14); color: var(--accent);
-      border: 1px solid rgba(56,189,248,0.3); padding: 3px 10px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.3); padding: 4px 11px; border-radius: 999px;
       font-size: 0.76rem; font-weight: 600;
+    }
+    .tag-admin {
+      display: inline-block; background: rgba(245,158,11,0.16); color: var(--warn);
+      border: 1px solid rgba(245,158,11,0.35); padding: 4px 11px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.03em;
     }
 
     /* Full-Width KPI Strip */
     .kpi-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
+    }
+    .kpi-strip-5 {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px;
     }
     .kpi-box {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -97,6 +111,17 @@
     }
     .kpi-box .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
     .kpi-box .num { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+
+    /* Status Breakdown Strip in Agent Dashboard */
+    .status-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    .status-mini {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .status-mini .s-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .status-mini .s-val { font-size: 1.3rem; font-weight: 700; color: var(--text); }
 
     /* Nav Tabs */
     .nav-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
@@ -117,13 +142,20 @@
     .search-row input { margin-bottom: 0; font-size: 1rem; letter-spacing: 0.02em; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
+    .dash-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;
+    }
+    .dash-controls input, .dash-controls select { margin-bottom: 0; }
 
+    @media (max-width: 1080px) {
+      .kpi-strip-5, .status-grid { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 980px) {
       .workspace-grid { grid-template-columns: 1fr; }
       .page-shell { padding: 14px 16px 24px; }
     }
     @media (max-width: 640px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi-strip, .kpi-strip-5, .status-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .search-row { flex-direction: column; }
     }
@@ -197,7 +229,11 @@
         <span>WhatsApp Acquisition & Conversion CRM</span>
       </div>
       <div class="agent-info">
-        <strong id="agentDisplay"></strong>
+        <div class="agent-trigger" onclick="switchTab('dashboard')" title="Open Performance Dashboard">
+          <strong id="agentDisplay"></strong>
+          <span style="font-size:0.74rem; color:var(--muted);">📊 Dashboard</span>
+        </div>
+        <span id="adminBadge" class="tag-admin hidden">ADMIN ACCESS</span>
         <span id="pageBadge" class="tag-page hidden"></span>
         <button class="btn-sec" style="padding:7px 14px; font-size:0.82rem;" onclick="doLogout()">Sign Out</button>
       </div>
@@ -215,6 +251,7 @@
     <div class="nav-tabs">
       <button id="tabUpdate" class="nav-tab active" onclick="switchTab('update')">Lead Lookup & Lifecycle Update</button>
       <button id="tabAll" class="nav-tab" onclick="switchTab('all')">Shared Leads Directory & Follow-Ups</button>
+      <button id="tabDashboard" class="nav-tab" onclick="switchTab('dashboard')">Agent Performance Dashboard</button>
     </div>
 
     <!-- VIEW 1: FULL-WIDTH SPLIT WORKSPACE -->
@@ -275,10 +312,8 @@
               <label>Page Source</label>
               <select id="pageSource">
                 <option value="">-- Select Source Page --</option>
-                <option value="Bismillah Page">Bismillah Page</option>
-                <option value="Meena Diaper Page">Meena Diaper Page</option>
                 <option value="Nagar Bazar Page">Nagar Bazar Page</option>
-                <option value="Other">Other</option>
+                <option value="Meena Diaper Page">Meena Diaper Page</option>
               </select>
             </div>
           </div>
@@ -361,19 +396,17 @@
         <div class="grid-3">
           <input type="text" id="filterSearch" placeholder="Search by phone number (+91, 01...) or customer name..." oninput="renderLeadsTable()" />
           <select id="filterStatus" onchange="renderLeadsTable()">
-            <option value="">All Lifespan Statuses</option>
-            <option value="New enroll">New enroll</option>
-            <option value="Customer wants time">Customer wants time</option>
-            <option value="Will be knocked soon">Will be knocked soon</option>
-            <option value="Not interested">Not interested</option>
-            <option value="Ordered">Ordered</option>
+            <option value="">All Lifespan Statuses (0)</option>
+            <option value="New enroll">New enroll (0)</option>
+            <option value="Customer wants time">Customer wants time (0)</option>
+            <option value="Will be knocked soon">Will be knocked soon (0)</option>
+            <option value="Not interested">Not interested (0)</option>
+            <option value="Ordered">Ordered (0)</option>
           </select>
           <select id="filterPage" onchange="renderLeadsTable()">
             <option value="">All Pages</option>
-            <option value="Bismillah Page">Bismillah Page</option>
-            <option value="Meena Diaper Page">Meena Diaper Page</option>
             <option value="Nagar Bazar Page">Nagar Bazar Page</option>
-            <option value="Other">Other</option>
+            <option value="Meena Diaper Page">Meena Diaper Page</option>
           </select>
         </div>
 
@@ -397,6 +430,126 @@
       </div>
     </div>
 
+    <!-- VIEW 3: AGENT-WISE & ADMIN PERFORMANCE DASHBOARD -->
+    <div id="viewDashboard" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 id="dashTitle" style="margin:0;">Agent Performance Dashboard</h2>
+            <p id="dashSubtitle" class="sub" style="margin:4px 0 0;">Track acquisition knocks, follow-up activity, and order conversions.</p>
+          </div>
+          <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="loadAllLeads()">Refresh Metrics</button>
+        </div>
+
+        <div class="dash-controls">
+          <div id="adminAgentSelectWrap" class="hidden">
+            <label>Select Agent (Admin View)</label>
+            <select id="dashAgentSelect" onchange="renderAgentDashboard()">
+              <option value="ALL">All Agents (Team Overview)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Date Period</label>
+            <select id="dashDatePreset" onchange="handleDashDatePreset()">
+              <option value="ALL">All Time</option>
+              <option value="TODAY">Today</option>
+              <option value="YESTERDAY">Yesterday</option>
+              <option value="LAST7">Last 7 Days</option>
+              <option value="MONTH">This Month</option>
+              <option value="CUSTOM">Custom Range</option>
+            </select>
+          </div>
+
+          <div id="dashFromWrap" class="hidden">
+            <label>From Date</label>
+            <input type="date" id="dashFromDate" onchange="renderAgentDashboard()" />
+          </div>
+
+          <div id="dashToWrap" class="hidden">
+            <label>To Date</label>
+            <input type="date" id="dashToDate" onchange="renderAgentDashboard()" />
+          </div>
+
+          <div>
+            <label>Page Filter</label>
+            <select id="dashPageFilter" onchange="renderAgentDashboard()">
+              <option value="">All Pages</option>
+              <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+              <option value="Meena Diaper Page">Meena Diaper Page</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD KPI CARDS -->
+      <div class="kpi-strip-5">
+        <div class="kpi-box"><span class="lbl">Leads Captured</span><span class="num" id="dStatKnocks">0</span></div>
+        <div class="kpi-box"><span class="lbl">Orders Closed</span><span class="num" id="dStatOrders" style="color:var(--primary)">0</span></div>
+        <div class="kpi-box"><span class="lbl">Conversion Rate</span><span class="num" id="dStatConv" style="color:var(--accent)">0.00%</span></div>
+        <div class="kpi-box"><span class="lbl">Pending Follow-Ups</span><span class="num" id="dStatPending" style="color:var(--warn)">0</span></div>
+        <div class="kpi-box"><span class="lbl">Total Audit Touches</span><span class="num" id="dStatTouches">0</span></div>
+      </div>
+
+      <!-- LIFESPAN STATUS BREAKDOWN -->
+      <div class="status-grid">
+        <div class="status-mini"><span class="s-lbl">New Enroll</span><span class="s-val" id="dStNew" style="color:var(--accent)">0</span></div>
+        <div class="status-mini"><span class="s-lbl">Wants Time</span><span class="s-val" id="dStTime" style="color:var(--warn)">0</span></div>
+        <div class="status-mini"><span class="s-lbl">Knocked Soon</span><span class="s-val" id="dStSoon">0</span></div>
+        <div class="status-mini"><span class="s-lbl">Ordered</span><span class="s-val" id="dStOrdered" style="color:var(--primary)">0</span></div>
+        <div class="status-mini"><span class="s-lbl">Not Interested</span><span class="s-val" id="dStNo" style="color:var(--danger)">0</span></div>
+      </div>
+
+      <!-- ADMIN TEAM COMPARISON TABLE (VISIBLE ONLY WHEN ADMIN SELECTS "ALL AGENTS") -->
+      <div id="adminTeamCard" class="card hidden">
+        <div style="margin-bottom:12px;">
+          <h2 style="margin:0;">Agent-Wise Performance Breakdown</h2>
+          <p class="sub" style="margin:4px 0 0;">Click any agent row to inspect their individual dashboard and leads.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent ID & Name</th>
+                <th>Assigned Page</th>
+                <th>Shift</th>
+                <th>Leads Captured</th>
+                <th>Audit Touches</th>
+                <th>Orders Closed</th>
+                <th>On-Date / Later</th>
+                <th>Pending</th>
+                <th>Conversion %</th>
+              </tr>
+            </thead>
+            <tbody id="adminTeamBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INDIVIDUAL AGENT LEADS TABLE -->
+      <div id="agentLeadsCard" class="card">
+        <div style="margin-bottom:12px;">
+          <h2 id="agentLeadsTitle" style="margin:0;">Agent Leads & Activity</h2>
+          <p class="sub" style="margin:4px 0 0;">Click any lead row to open and update the customer record.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>WhatsApp Number & Name</th>
+                <th>Page Source</th>
+                <th>Current Status</th>
+                <th>First Knock</th>
+                <th>Converted Date</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="agentLeadsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -404,6 +557,8 @@
 
     let currentAgent = JSON.parse(sessionStorage.getItem("wa_acq_agent") || "null");
     let cachedLeads = [];
+    let cachedAuditLogs = [];
+    let cachedAgents = [];
 
     if (currentAgent) initApp();
 
@@ -518,11 +673,24 @@
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("agentDisplay").textContent = `${currentAgent.id} • ${currentAgent.name} (${currentAgent.shift})`;
 
-      const badge = document.getElementById("pageBadge");
-      if (currentAgent.workedOn) {
-        badge.textContent = currentAgent.workedOn;
-        badge.classList.remove("hidden");
+      const isAdmin = currentAgent.role === "Admin";
+      const adminBadge = document.getElementById("adminBadge");
+      const pageBadge = document.getElementById("pageBadge");
+      const adminSelectWrap = document.getElementById("adminAgentSelectWrap");
+
+      if (isAdmin) {
+        adminBadge.classList.remove("hidden");
+        adminSelectWrap.classList.remove("hidden");
+      } else {
+        adminBadge.classList.add("hidden");
+        adminSelectWrap.classList.add("hidden");
       }
+
+      if (currentAgent.workedOn) {
+        pageBadge.textContent = currentAgent.workedOn;
+        pageBadge.classList.remove("hidden");
+      }
+
       loadAllLeads();
     }
 
@@ -535,9 +703,14 @@
     function switchTab(tab) {
       document.getElementById("tabUpdate").classList.toggle("active", tab === "update");
       document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("tabDashboard").classList.toggle("active", tab === "dashboard");
+
       document.getElementById("viewUpdate").classList.toggle("hidden", tab !== "update");
       document.getElementById("viewAll").classList.toggle("hidden", tab !== "all");
-      if (tab === "all") loadAllLeads();
+      document.getElementById("viewDashboard").classList.toggle("hidden", tab !== "dashboard");
+
+      if (tab === "all") renderLeadsTable();
+      if (tab === "dashboard") renderAgentDashboard();
     }
 
     function resetSearch() {
@@ -595,6 +768,8 @@
         const histSec = document.getElementById("historySection");
         const saveBtn = document.getElementById("saveBtn");
 
+        const validPages = ["Nagar Bazar Page", "Meena Diaper Page"];
+
         if (!data.found) {
           badge.textContent = "NEW PROSPECT • FIRST ENTRY";
           badge.className = "pill pill-new";
@@ -604,7 +779,7 @@
           document.getElementById("custAge").value = "";
           document.getElementById("custGender").value = "";
           document.getElementById("custChild").value = "";
-          document.getElementById("pageSource").value = currentAgent.workedOn || "";
+          document.getElementById("pageSource").value = validPages.includes(currentAgent.workedOn) ? currentAgent.workedOn : "";
           document.getElementById("leadStatus").value = "New enroll";
           histSec.classList.add("hidden");
           saveBtn.disabled = false;
@@ -623,7 +798,11 @@
           document.getElementById("custAge").value = L.age;
           document.getElementById("custGender").value = L.gender;
           document.getElementById("custChild").value = L.child;
-          document.getElementById("pageSource").value = L.pageSource || currentAgent.workedOn || "";
+
+          const chosenPage = validPages.includes(L.pageSource)
+            ? L.pageSource
+            : (validPages.includes(currentAgent.workedOn) ? currentAgent.workedOn : "");
+          document.getElementById("pageSource").value = chosenPage;
           document.getElementById("leadStatus").value = L.currentStatus;
 
           document.getElementById("historyBox").textContent = L.historyLog;
@@ -724,15 +903,46 @@
         const data = await callApi({ action: "getLeads" });
         if (data.success) {
           cachedLeads = data.leads || [];
+          cachedAuditLogs = data.auditLogs || [];
+          cachedAgents = data.agents || [];
+
           document.getElementById("statTodayKnocks").textContent = data.stats.todayKnocks;
           document.getElementById("statTodayOrders").textContent = data.stats.todayOrders;
           document.getElementById("statPending").textContent = data.stats.pendingFollowups;
           document.getElementById("statTotal").textContent = data.stats.totalLeads;
+
+          populateAdminAgentSelector();
           renderLeadsTable();
+          renderAgentDashboard();
         }
       } catch (e) {
         console.error(e);
       }
+    }
+
+    // Update Lifespan Status Dropdown Option Labels with Live Lead Counts
+    function updateStatusDropdownCounts(baseLeads) {
+      const counts = {
+        "": baseLeads.length,
+        "New enroll": 0,
+        "Customer wants time": 0,
+        "Will be knocked soon": 0,
+        "Not interested": 0,
+        "Ordered": 0
+      };
+
+      baseLeads.forEach(L => {
+        if (Object.prototype.hasOwnProperty.call(counts, L.currentStatus)) {
+          counts[L.currentStatus]++;
+        }
+      });
+
+      const select = document.getElementById("filterStatus");
+      Array.from(select.options).forEach(opt => {
+        const val = opt.value;
+        const baseLabel = val === "" ? "All Lifespan Statuses" : val;
+        opt.textContent = `${baseLabel} (${counts[val] || 0})`;
+      });
     }
 
     function renderLeadsTable() {
@@ -741,8 +951,8 @@
       const st = document.getElementById("filterStatus").value;
       const pg = document.getElementById("filterPage").value;
 
-      const filtered = cachedLeads.filter(L => {
-        if (st && L.currentStatus !== st) return false;
+      // Filter by Search + Page first so Status dropdown counts reflect active filters
+      const pageAndSearchMatched = cachedLeads.filter(L => {
         if (pg && L.pageSource !== pg) return false;
         if (q) {
           const cleanLPhone = normalizePhoneClient(L.phone) || L.phone;
@@ -750,6 +960,13 @@
           const matchName = L.customerName.toLowerCase().includes(q);
           if (!matchPhone && !matchName) return false;
         }
+        return true;
+      });
+
+      updateStatusDropdownCounts(pageAndSearchMatched);
+
+      const filtered = pageAndSearchMatched.filter(L => {
+        if (st && L.currentStatus !== st) return false;
         return true;
       });
 
@@ -782,6 +999,307 @@
       document.getElementById("phoneInput").value = clean;
       previewNormalized();
       lookupPhone(clean);
+    }
+
+    // =========================================================================
+    // AGENT-WISE & ADMIN PERFORMANCE DASHBOARD LOGIC
+    // =========================================================================
+    function populateAdminAgentSelector() {
+      if (!currentAgent || currentAgent.role !== "Admin") return;
+      const sel = document.getElementById("dashAgentSelect");
+      const currentVal = sel.value || "ALL";
+
+      // Merge roster from API + any agent IDs present in leads
+      const map = {};
+      cachedAgents.forEach(a => {
+        if (a.id) map[a.id] = a;
+      });
+      cachedLeads.forEach(L => {
+        if (L.firstAgentId && !map[L.firstAgentId]) {
+          map[L.firstAgentId] = { id: L.firstAgentId, name: L.firstAgentName || L.firstAgentId, workedOn: "", shift: "" };
+        }
+        if (L.convertedById && !map[L.convertedById]) {
+          map[L.convertedById] = { id: L.convertedById, name: L.convertedByName || L.convertedById, workedOn: "", shift: "" };
+        }
+      });
+
+      const sortedIds = Object.keys(map).sort();
+      sel.innerHTML = `<option value="ALL">All Agents (Team Overview)</option>` +
+        sortedIds.map(id => {
+          const a = map[id];
+          const label = `${a.id} • ${a.name}${a.workedOn ? " (" + a.workedOn + ")" : ""}${a.terminated ? " [Terminated]" : ""}`;
+          return `<option value="${a.id}">${label}</option>`;
+        }).join("");
+
+      if (sortedIds.includes(currentVal) || currentVal === "ALL") {
+        sel.value = currentVal;
+      }
+    }
+
+    function handleDashDatePreset() {
+      const preset = document.getElementById("dashDatePreset").value;
+      const isCustom = preset === "CUSTOM";
+      document.getElementById("dashFromWrap").classList.toggle("hidden", !isCustom);
+      document.getElementById("dashToWrap").classList.toggle("hidden", !isCustom);
+      renderAgentDashboard();
+    }
+
+    function parseDMYDate(str) {
+      if (!str) return null;
+      const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) return null;
+      return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    }
+
+    function getDashDateBounds() {
+      const preset = document.getElementById("dashDatePreset").value;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (preset === "TODAY") {
+        return { start: today, end: today };
+      }
+      if (preset === "YESTERDAY") {
+        const y = new Date(today);
+        y.setDate(y.getDate() - 1);
+        return { start: y, end: y };
+      }
+      if (preset === "LAST7") {
+        const s = new Date(today);
+        s.setDate(s.getDate() - 6);
+        return { start: s, end: today };
+      }
+      if (preset === "MONTH") {
+        const s = new Date(today.getFullYear(), today.getMonth(), 1);
+        return { start: s, end: today };
+      }
+      if (preset === "CUSTOM") {
+        const f = document.getElementById("dashFromDate").value;
+        const t = document.getElementById("dashToDate").value;
+        let start = null;
+        let end = null;
+        if (f) {
+          const p = f.split("-");
+          start = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        }
+        if (t) {
+          const p = t.split("-");
+          end = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        }
+        return { start, end };
+      }
+      return { start: null, end: null };
+    }
+
+    function isDateInBounds(d, bounds) {
+      if (!bounds.start && !bounds.end) return true;
+      if (!d) return false;
+      if (bounds.start && d < bounds.start) return false;
+      if (bounds.end && d > bounds.end) return false;
+      return true;
+    }
+
+    function computeMetricsForAgent(agentId, pageFilter, bounds) {
+      let knocks = 0;
+      let orders = 0;
+      let onDateOrders = 0;
+      let laterOrders = 0;
+      let pending = 0;
+      const stCounts = {
+        "New enroll": 0,
+        "Customer wants time": 0,
+        "Will be knocked soon": 0,
+        "Ordered": 0,
+        "Not interested": 0
+      };
+      const relatedLeads = [];
+
+      cachedLeads.forEach(L => {
+        if (pageFilter && L.pageSource !== pageFilter) return;
+
+        const knockDate = parseDMYDate(L.firstKnockDateTime);
+        const convDate = parseDMYDate(L.convertedDate);
+        const lastDate = parseDMYDate(L.lastUpdatedDateTime);
+        const closerId = L.convertedById || L.lastAgentId || L.firstAgentId;
+        const ownerId = L.lastAgentId || L.firstAgentId;
+
+        const isAll = agentId === "ALL";
+        const matchKnockAgent = isAll || L.firstAgentId === agentId;
+        const matchCloserAgent = isAll || closerId === agentId;
+        const matchOwnerAgent = isAll || ownerId === agentId;
+
+        if (matchKnockAgent && isDateInBounds(knockDate, bounds)) {
+          knocks++;
+        }
+
+        if (L.currentStatus === "Ordered" && matchCloserAgent && isDateInBounds(convDate, bounds)) {
+          orders++;
+          if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) {
+            onDateOrders++;
+          } else {
+            laterOrders++;
+          }
+        }
+
+        // Status & pending counts for leads owned/captured by the agent within date filter
+        const inScopeForStatus = (matchKnockAgent && isDateInBounds(knockDate, bounds)) ||
+          (matchOwnerAgent && isDateInBounds(lastDate, bounds));
+
+        if (inScopeForStatus) {
+          if (Object.prototype.hasOwnProperty.call(stCounts, L.currentStatus)) {
+            stCounts[L.currentStatus]++;
+          }
+          if (L.currentStatus === "Customer wants time" || L.currentStatus === "Will be knocked soon") {
+            pending++;
+          }
+          relatedLeads.push(L);
+        }
+      });
+
+      // Count audit touches from History_Audit
+      const phonePageMap = {};
+      cachedLeads.forEach(L => { phonePageMap[L.phone] = L.pageSource; });
+
+      let touches = 0;
+      cachedAuditLogs.forEach(log => {
+        if (pageFilter && phonePageMap[log.phone] !== pageFilter) return;
+        if (agentId !== "ALL" && log.agentId !== agentId) return;
+        const tDate = parseDMYDate(log.timestamp);
+        if (isDateInBounds(tDate, bounds)) {
+          touches++;
+        }
+      });
+
+      const convRate = knocks > 0 ? ((orders / knocks) * 100).toFixed(2) + "%" : "0.00%";
+
+      return {
+        knocks,
+        orders,
+        onDateOrders,
+        laterOrders,
+        pending,
+        touches,
+        convRate,
+        stCounts,
+        relatedLeads
+      };
+    }
+
+    function renderAgentDashboard() {
+      if (!currentAgent) return;
+      const isAdmin = currentAgent.role === "Admin";
+      const targetAgentId = isAdmin
+        ? (document.getElementById("dashAgentSelect").value || "ALL")
+        : currentAgent.id;
+
+      const pageFilter = document.getElementById("dashPageFilter").value;
+      const bounds = getDashDateBounds();
+      const metrics = computeMetricsForAgent(targetAgentId, pageFilter, bounds);
+
+      // Update Title & Subtitle
+      if (isAdmin && targetAgentId === "ALL") {
+        document.getElementById("dashTitle").textContent = "Admin Team Overview Dashboard";
+        document.getElementById("dashSubtitle").textContent = "Full team acquisition, follow-up activity, and conversion metrics across all agents.";
+      } else {
+        const found = cachedAgents.find(a => a.id === targetAgentId);
+        const label = targetAgentId === currentAgent.id
+          ? `${currentAgent.id} • ${currentAgent.name}`
+          : (found ? `${found.id} • ${found.name}` : targetAgentId);
+        document.getElementById("dashTitle").textContent = `Performance Dashboard — ${label}`;
+        document.getElementById("dashSubtitle").textContent = "Individual leads captured, follow-up touches, and conversion performance.";
+      }
+
+      // Populate Top 5 KPI Cards
+      document.getElementById("dStatKnocks").textContent = metrics.knocks;
+      document.getElementById("dStatOrders").textContent = metrics.orders;
+      document.getElementById("dStatConv").textContent = metrics.convRate;
+      document.getElementById("dStatPending").textContent = metrics.pending;
+      document.getElementById("dStatTouches").textContent = metrics.touches;
+
+      // Populate Lifespan Status Mini Cards
+      document.getElementById("dStNew").textContent = metrics.stCounts["New enroll"];
+      document.getElementById("dStTime").textContent = metrics.stCounts["Customer wants time"];
+      document.getElementById("dStSoon").textContent = metrics.stCounts["Will be knocked soon"];
+      document.getElementById("dStOrdered").textContent = metrics.stCounts["Ordered"];
+      document.getElementById("dStNo").textContent = metrics.stCounts["Not interested"];
+
+      // Toggle Admin Team Table vs Individual Leads Table
+      const adminTeamCard = document.getElementById("adminTeamCard");
+      const agentLeadsCard = document.getElementById("agentLeadsCard");
+
+      if (isAdmin && targetAgentId === "ALL") {
+        adminTeamCard.classList.remove("hidden");
+        agentLeadsCard.classList.add("hidden");
+        renderAdminComparisonTable(pageFilter, bounds);
+      } else {
+        adminTeamCard.classList.add("hidden");
+        agentLeadsCard.classList.remove("hidden");
+        renderIndividualLeadsTable(metrics.relatedLeads);
+      }
+    }
+
+    function renderAdminComparisonTable(pageFilter, bounds) {
+      const map = {};
+      cachedAgents.forEach(a => { if (a.id) map[a.id] = a; });
+      cachedLeads.forEach(L => {
+        if (L.firstAgentId && !map[L.firstAgentId]) {
+          map[L.firstAgentId] = { id: L.firstAgentId, name: L.firstAgentName || L.firstAgentId, workedOn: "-", shift: "-" };
+        }
+      });
+
+      const ids = Object.keys(map).sort();
+      const tbody = document.getElementById("adminTeamBody");
+
+      if (!ids.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No agent records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ids.map(id => {
+        const ag = map[id];
+        const m = computeMetricsForAgent(id, pageFilter, bounds);
+        return `<tr class="lead-row" onclick="selectAgentInDashboard('${id}')">
+          <td><strong>${ag.id}</strong> • ${ag.name}${ag.terminated ? ' <span class="pill pill-no" style="padding:2px 7px; font-size:0.68rem;">Terminated</span>' : ''}</td>
+          <td>${ag.workedOn || "-"}</td>
+          <td>${ag.shift || "-"}</td>
+          <td><strong>${m.knocks}</strong></td>
+          <td>${m.touches}</td>
+          <td style="color:var(--primary); font-weight:700;">${m.orders}</td>
+          <td style="font-size:0.8rem; color:var(--muted);">${m.onDateOrders} same / ${m.laterOrders} later</td>
+          <td style="color:var(--warn); font-weight:600;">${m.pending}</td>
+          <td><span class="pill ${m.orders > 0 ? 'pill-ordered' : 'pill-new'}">${m.convRate}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function selectAgentInDashboard(agentId) {
+      const sel = document.getElementById("dashAgentSelect");
+      sel.value = agentId;
+      renderAgentDashboard();
+    }
+
+    function renderIndividualLeadsTable(leadsList) {
+      const tbody = document.getElementById("agentLeadsBody");
+      if (!leadsList.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:22px;">No leads found for this agent in the selected period.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = leadsList.slice(0, 150).map(L => {
+        const cleanPhone = normalizePhoneClient(L.phone) || L.phone;
+        const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
+          (L.currentStatus === "Not interested" ? "pill-no" :
+          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
+
+        return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
+          <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
+          <td>${L.pageSource || "-"}</td>
+          <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
+          <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}</td>
+          <td style="font-size:0.8rem; color:var(--primary); font-weight:600;">${L.convertedDate || "-"}</td>
+          <td style="font-size:0.8rem; color:var(--muted);">${L.lastUpdatedDateTime}</td>
+        </tr>`;
+      }).join("");
     }
   </script>
 </body>
