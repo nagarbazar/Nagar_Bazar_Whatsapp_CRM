@@ -191,10 +191,30 @@
     .msg.ok { display: block; background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid #059669; }
     .msg.err { display: block; background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid #dc2626; }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 68vh;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; background: var(--surface); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      box-shadow: inset 0 -1px 0 var(--border), 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
     tr.lead-row { cursor: pointer; transition: 0.12s; }
     tr.lead-row:hover { background: rgba(56,189,248,0.08); }
     .hidden { display: none !important; }
@@ -400,10 +420,9 @@
             <option value="Ordered">Ordered (0)</option>
           </select>
           <select id="filterPage" onchange="renderLeadsTable()">
-            <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Blank)</option>
+            <option value="ALL">All Pages (Nagar Bazar + Meena Diaper)</option>
             <option value="Nagar Bazar Page">Nagar Bazar Page</option>
             <option value="Meena Diaper">Meena Diaper</option>
-            <option value="BLANK">Blank (Team Lead)</option>
           </select>
         </div>
 
@@ -471,10 +490,9 @@
           <div>
             <label>Page Filter</label>
             <select id="dashPageFilter" onchange="renderAgentDashboard()">
-              <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Blank)</option>
+              <option value="ALL">All Pages (Nagar Bazar + Meena Diaper)</option>
               <option value="Nagar Bazar Page">Nagar Bazar Page</option>
               <option value="Meena Diaper">Meena Diaper</option>
-              <option value="BLANK">Blank (Team Lead)</option>
             </select>
           </div>
         </div>
@@ -657,27 +675,13 @@
       const sel = document.getElementById("pageSource");
       const existingClean = existingLeadPage !== undefined ? String(existingLeadPage || "").trim() : null;
 
-      if (currentAgent.role === "Admin") {
-        sel.innerHTML = `<option value="Nagar Bazar Page">Nagar Bazar Page</option><option value="Meena Diaper">Meena Diaper</option><option value="">(Blank)</option>`;
-        if (existingClean !== null && Array.from(sel.options).some(o => o.value === existingClean)) {
+      if (currentAgent.role === "Admin" || !currentAgent.workedOn) {
+        sel.innerHTML = `<option value="Nagar Bazar Page">Nagar Bazar Page</option><option value="Meena Diaper">Meena Diaper</option>`;
+        if (existingClean && Array.from(sel.options).some(o => o.value === existingClean)) {
           sel.value = existingClean;
-        }
-      } else if (!currentAgent.workedOn) {
-        // Team Lead: Blank by default, can also pick Nagar Bazar Page or Meena Diaper
-        sel.innerHTML = `<option value="">(Blank — Team Lead)</option><option value="Nagar Bazar Page">Nagar Bazar Page</option><option value="Meena Diaper">Meena Diaper</option>`;
-        if (existingClean !== null && Array.from(sel.options).some(o => o.value === existingClean)) {
-          sel.value = existingClean;
-        } else {
-          sel.value = "";
         }
       } else {
-        // Page Agent: Preserve Blank if opening an existing blank Team Lead entry, otherwise default to assigned page
-        if (existingClean === "") {
-          sel.innerHTML = `<option value="">(Blank — Team Lead)</option><option value="${currentAgent.workedOn}">${currentAgent.workedOn}</option>`;
-          sel.value = "";
-        } else {
-          sel.innerHTML = `<option value="${currentAgent.workedOn}" selected>${currentAgent.workedOn}</option>`;
-        }
+        sel.innerHTML = `<option value="${currentAgent.workedOn}" selected>${currentAgent.workedOn}</option>`;
       }
     }
 
@@ -928,7 +932,6 @@
     function matchesPageFilter(leadPage, filterVal) {
       const clean = String(leadPage || "").trim().toLowerCase();
       if (!filterVal || filterVal === "ALL") return true;
-      if (filterVal === "BLANK") return clean === "";
       const f = String(filterVal).trim().toLowerCase();
       if (f === "meena diaper") {
         return clean === "meena diaper" || clean === "meena diaper page";
@@ -998,7 +1001,7 @@
 
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
           <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
-          <td>${L.pageSource || '<span style="color:var(--muted);">Blank</span>'}</td>
+          <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td>${L.nextFollowupDate || "-"}</td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}<br>${L.firstAgentId} - ${L.firstAgentName}</td>
@@ -1023,7 +1026,7 @@
       const sortedAgents = [...cachedAgents].sort((a, b) => a.id.localeCompare(b.id));
       sel.innerHTML = `<option value="ALL">All Agents (Team Overview)</option>` +
         sortedAgents.map(a => {
-          const roleTag = a.workedOn ? ` (${a.workedOn})` : " (Team Lead)";
+          const roleTag = a.workedOn ? ` (${a.workedOn})` : " (Blank - All Page)";
           const stTag = a.terminated ? " [Terminated]" : (a.status && a.status.toLowerCase() === "shifted" ? " [Shifted]" : "");
           return `<option value="${a.id}">${a.id} • ${a.name}${roleTag}${stTag}</option>`;
         }).join("");
@@ -1158,7 +1161,7 @@
 
       if (canSeeAll && targetAgentId === "ALL") {
         document.getElementById("dashTitle").textContent = "Team Overview Dashboard — Nagar Bazar & Meena Diaper";
-        document.getElementById("dashSubtitle").textContent = "Full team acquisition, follow-up activity, and conversion metrics across assigned pages & Team Leads.";
+        document.getElementById("dashSubtitle").textContent = "Full team acquisition, follow-up activity, and conversion metrics across assigned pages.";
       } else {
         const found = cachedAgents.find(a => a.id === targetAgentId);
         const label = targetAgentId === currentAgent.id
@@ -1206,7 +1209,7 @@
 
       tbody.innerHTML = sortedAgents.map(ag => {
         const m = computeMetricsForAgent(ag.id, pageFilter, bounds);
-        const pageLabel = ag.workedOn || '<span style="color:var(--primary); font-weight:600;">Blank (Team Lead)</span>';
+        const pageLabel = ag.workedOn || '<span style="color:var(--primary); font-weight:600;">Blank (All Page)</span>';
         const statusBadge = ag.terminated
           ? ' <span class="pill pill-no" style="padding:2px 7px; font-size:0.68rem;">Terminated</span>'
           : (ag.status && ag.status.toLowerCase() === "shifted" ? ' <span class="pill pill-exist" style="padding:2px 7px; font-size:0.68rem;">Shifted</span>' : '');
@@ -1246,7 +1249,7 @@
 
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
           <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
-          <td>${L.pageSource || '<span style="color:var(--muted);">Blank</span>'}</td>
+          <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}</td>
           <td style="font-size:0.8rem; color:var(--primary); font-weight:600;">${L.convertedDate || "-"}</td>
