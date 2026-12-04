@@ -66,6 +66,11 @@
     .btn-full { width: 100%; }
     .btn-sec { background: #263349; color: #e2e8f0; border: 1px solid var(--border); }
     .btn-sec:hover { background: #334155; }
+    .btn-repeat {
+      background: var(--warn); color: #080d1a; font-size: 0.8rem; padding: 7px 12px;
+      border-radius: 8px; font-weight: 700;
+    }
+    .btn-repeat:hover { background: #d97706; }
     .btn-wa {
       background: #16a34a; font-size: 0.82rem; padding: 8px 14px; text-decoration: none;
       color: #fff; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -168,6 +173,11 @@
     .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
     .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); border: 1px solid rgba(16,185,129,0.35); }
     .pill-no { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .cycle-tag {
+      display: inline-block; background: rgba(245,158,11,0.14); color: var(--warn);
+      border: 1px solid rgba(245,158,11,0.3); padding: 2px 7px; border-radius: 6px;
+      font-size: 0.69rem; font-weight: 700; margin-left: 5px;
+    }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 14px; }
     .chip {
@@ -297,7 +307,8 @@
         <div id="timelineCard" class="card hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <span id="leadBadge" class="pill"></span>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="repeatCycleBtn" class="btn-repeat hidden" onclick="startRepeatCycle()">🔄 Start Repeat Order</button>
               <a id="waDirectLink" href="#" target="_blank" class="btn-wa">Open WhatsApp</a>
               <button type="button" class="btn-sec" style="padding:7px 12px; font-size:0.8rem;" onclick="resetSearch()">Clear / New</button>
             </div>
@@ -733,10 +744,60 @@
       document.getElementById("normPreview").textContent = "";
       document.getElementById("formCard").classList.add("hidden");
       document.getElementById("timelineCard").classList.add("hidden");
+      document.getElementById("repeatCycleBtn").classList.add("hidden");
       document.getElementById("formPlaceholder").classList.remove("hidden");
       clearMsg("lookupMsg");
       clearMsg("saveMsg");
       document.getElementById("phoneInput").focus();
+    }
+
+    function applyLeadToWorkspace(L) {
+      configurePageSourceDropdown(L.pageSource);
+
+      const isOrdered = L.currentStatus === "Ordered";
+      const orderCount = Number(L.orderCount || (isOrdered ? 1 : 0));
+      const cycle = Number(L.currentCycle || 1);
+
+      const badge = document.getElementById("leadBadge");
+      const meta = document.getElementById("metaInfo");
+      const histSec = document.getElementById("historySection");
+      const saveBtn = document.getElementById("saveBtn");
+      const repeatBtn = document.getElementById("repeatCycleBtn");
+
+      if (isOrdered) {
+        badge.textContent = `ORDERED (${orderCount} ${orderCount > 1 ? "ORDERS" : "ORDER"}) • FINAL STATE`;
+        badge.className = "pill pill-ordered";
+        repeatBtn.classList.remove("hidden");
+      } else {
+        const cyclePrefix = cycle > 1
+          ? `CYCLE #${cycle} (${orderCount} PREV ORDER${orderCount > 1 ? "S" : ""}) • `
+          : "EXISTING PROSPECT • ";
+        badge.textContent = `${cyclePrefix}${L.currentStatus.toUpperCase()}`;
+        badge.className = "pill " + (L.currentStatus === "Not interested" ? "pill-no" : "pill-exist");
+        repeatBtn.classList.add("hidden");
+      }
+
+      meta.innerHTML =
+        `<strong>First Knock:</strong> ${L.firstKnockDateTime} (${L.firstAgentId} - ${L.firstAgentName})<br>` +
+        `<strong>Last Updated:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
+        (orderCount > 0 ? `<br><strong style="color:var(--primary)">Completed Orders:</strong> ${orderCount} (Active Cycle: #${cycle})` : "") +
+        (L.convertedDate ? `<br><strong style="color:var(--primary)">Latest Conversion:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
+
+      document.getElementById("custName").value = L.customerName;
+      document.getElementById("custAge").value = L.age;
+      document.getElementById("custGender").value = L.gender;
+      document.getElementById("custChild").value = L.child;
+      document.getElementById("leadStatus").value = L.currentStatus;
+
+      document.getElementById("historyBox").textContent = L.historyLog;
+      histSec.classList.remove("hidden");
+
+      if (isOrdered && currentAgent.role !== "Admin") {
+        saveBtn.disabled = true;
+        showMsg("saveMsg", "Order completed. Click '🔄 Start Repeat Order' on the left if this customer knocked again for a new order.", false);
+      } else {
+        saveBtn.disabled = false;
+      }
     }
 
     async function lookupPhone(directPhone) {
@@ -744,6 +805,7 @@
       clearMsg("saveMsg");
       document.getElementById("formCard").classList.add("hidden");
       document.getElementById("timelineCard").classList.add("hidden");
+      document.getElementById("repeatCycleBtn").classList.add("hidden");
       document.getElementById("formPlaceholder").classList.remove("hidden");
 
       const rawPhone = directPhone || document.getElementById("phoneInput").value.trim();
@@ -778,56 +840,64 @@
         document.getElementById("leadNote").value = "";
         document.getElementById("nextFollowup").value = "";
 
-        const badge = document.getElementById("leadBadge");
-        const meta = document.getElementById("metaInfo");
-        const histSec = document.getElementById("historySection");
-        const saveBtn = document.getElementById("saveBtn");
-
         if (!data.found) {
           configurePageSourceDropdown();
+          const badge = document.getElementById("leadBadge");
           badge.textContent = "NEW PROSPECT • FIRST ENTRY";
           badge.className = "pill pill-new";
-          meta.innerHTML = "This number is not in the database yet. Saving this form will automatically log the initial acquisition date, time, and agent.";
+          document.getElementById("metaInfo").innerHTML =
+            "This number is not in the database yet. Saving this form will automatically log the initial acquisition date, time, and agent.";
 
           document.getElementById("custName").value = "";
           document.getElementById("custAge").value = "";
           document.getElementById("custGender").value = "";
           document.getElementById("custChild").value = "";
           document.getElementById("leadStatus").value = "New enroll";
-          histSec.classList.add("hidden");
-          saveBtn.disabled = false;
+          document.getElementById("historySection").classList.add("hidden");
+          document.getElementById("saveBtn").disabled = false;
         } else {
-          const L = data.lead;
-          configurePageSourceDropdown(L.pageSource);
-          const isOrdered = L.currentStatus === "Ordered";
-          badge.textContent = isOrdered ? "ORDERED • FINAL STATE" : `EXISTING PROSPECT • ${L.currentStatus.toUpperCase()}`;
-          badge.className = "pill " + (isOrdered ? "pill-ordered" : (L.currentStatus === "Not interested" ? "pill-no" : "pill-exist"));
-
-          meta.innerHTML =
-            `<strong>First Knock:</strong> ${L.firstKnockDateTime} (${L.firstAgentId} - ${L.firstAgentName})<br>` +
-            `<strong>Last Updated:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
-            (L.convertedDate ? `<br><strong style="color:var(--primary)">Converted On:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
-
-          document.getElementById("custName").value = L.customerName;
-          document.getElementById("custAge").value = L.age;
-          document.getElementById("custGender").value = L.gender;
-          document.getElementById("custChild").value = L.child;
-          document.getElementById("leadStatus").value = L.currentStatus;
-
-          document.getElementById("historyBox").textContent = L.historyLog;
-          histSec.classList.remove("hidden");
-
-          if (isOrdered && currentAgent.role !== "Admin") {
-            saveBtn.disabled = true;
-            showMsg("saveMsg", "This customer has already placed an order. Only an Admin can edit locked orders.", false);
-          } else {
-            saveBtn.disabled = false;
-          }
+          applyLeadToWorkspace(data.lead);
         }
       } catch (e) {
         showMsg("lookupMsg", "Lookup failed. Please check your internet connection or Web App deployment.", false);
       } finally {
         btn.disabled = false; btn.textContent = "Search";
+      }
+    }
+
+    async function startRepeatCycle() {
+      const phone = document.getElementById("verifiedPhone").value;
+      if (!phone) return;
+
+      const ok = confirm("এই কাস্টমারের আগের অর্ডারটি সংরক্ষিত রেখে নতুন অর্ডার সার্কেল (Repeat Order) শুরু করতে চান?");
+      if (!ok) return;
+
+      const btn = document.getElementById("repeatCycleBtn");
+      btn.disabled = true;
+      btn.textContent = "Starting Cycle...";
+      clearMsg("saveMsg");
+
+      try {
+        const data = await callApi({
+          action: "startNewCycle",
+          phone,
+          agentId: currentAgent.id,
+          agentName: currentAgent.name,
+          agentRole: currentAgent.role
+        });
+
+        if (data.success && data.lead) {
+          applyLeadToWorkspace(data.lead);
+          showMsg("saveMsg", data.message, true);
+          loadAllLeads();
+        } else {
+          showMsg("saveMsg", data.message || "Could not start repeat cycle.", false);
+        }
+      } catch (e) {
+        showMsg("saveMsg", "Failed to start repeat cycle. Please check your connection.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Start Repeat Order";
       }
     }
 
@@ -884,17 +954,25 @@
         });
 
         if (data.success) {
-          showMsg("saveMsg", data.message, true);
           document.getElementById("historyBox").textContent = data.historyLog;
           document.getElementById("historySection").classList.remove("hidden");
           document.getElementById("leadNote").value = "";
-          loadAllLeads();
+          await loadAllLeads();
 
-          if (status === "Ordered" && currentAgent.role !== "Admin") {
-            btn.disabled = true;
+          if (status === "Ordered") {
+            const updatedLead = cachedLeads.find(item => (normalizePhoneClient(item.phone) || item.phone) === phone);
+            if (updatedLead) {
+              updatedLead.historyLog = data.historyLog;
+              applyLeadToWorkspace(updatedLead);
+            } else if (currentAgent.role !== "Admin") {
+              btn.disabled = true;
+              document.getElementById("repeatCycleBtn").classList.remove("hidden");
+            }
           } else {
             btn.disabled = false;
           }
+
+          showMsg("saveMsg", data.message, true);
         } else {
           showMsg("saveMsg", data.message, false);
           btn.disabled = false;
@@ -999,8 +1077,14 @@
           (L.currentStatus === "Not interested" ? "pill-no" :
           (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
 
+        const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
+        const cycle = Number(L.currentCycle || 1);
+        const cycleBadge = orders > 1 || cycle > 1
+          ? `<span class="cycle-tag">${orders > 0 ? orders + " Orders" : ""} • C#${cycle}</span>`
+          : "";
+
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
-          <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
+          <td><strong>${cleanPhone}</strong>${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td>${L.nextFollowupDate || "-"}</td>
@@ -1100,28 +1184,21 @@
         "Not interested": 0
       };
       const relatedLeads = [];
+      const leadByPhone = {};
+      const isAll = agentId === "ALL";
 
       cachedLeads.forEach(L => {
+        leadByPhone[L.phone] = L;
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
 
         const knockDate = parseDMYDate(L.firstKnockDateTime);
-        const convDate = parseDMYDate(L.convertedDate);
         const lastDate = parseDMYDate(L.lastUpdatedDateTime);
-        const closerId = L.convertedById || L.lastAgentId || L.firstAgentId;
         const ownerId = L.lastAgentId || L.firstAgentId;
 
-        const isAll = agentId === "ALL";
         const matchKnockAgent = isAll || L.firstAgentId === agentId;
-        const matchCloserAgent = isAll || closerId === agentId;
         const matchOwnerAgent = isAll || ownerId === agentId;
 
         if (matchKnockAgent && isDateInBounds(knockDate, bounds)) knocks++;
-
-        if (L.currentStatus === "Ordered" && matchCloserAgent && isDateInBounds(convDate, bounds)) {
-          orders++;
-          if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) onDateOrders++;
-          else laterOrders++;
-        }
 
         const inScopeForStatus = (matchKnockAgent && isDateInBounds(knockDate, bounds)) ||
           (matchOwnerAgent && isDateInBounds(lastDate, bounds));
@@ -1133,13 +1210,55 @@
         }
       });
 
-      const phonePageMap = {};
-      cachedLeads.forEach(L => { phonePageMap[L.phone] = L.pageSource; });
+      // Count every individual order conversion across all cycles from History_Audit
+      const auditedOrderPhones = {};
+      cachedAuditLogs.forEach(log => {
+        const leadRec = leadByPhone[log.phone];
+        const leadPage = leadRec ? leadRec.pageSource : "";
+        if (!matchesPageFilter(leadPage, pageFilter)) return;
+        if (!isAll && log.agentId !== agentId) return;
+
+        const convDate = parseDMYDate(log.timestamp);
+        if (!isDateInBounds(convDate, bounds)) return;
+
+        if (log.newStatus === "Ordered" && log.oldStatus !== "Ordered") {
+          auditedOrderPhones[log.phone] = true;
+          orders++;
+          const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
+          if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) onDateOrders++;
+          else laterOrders++;
+        } else if (
+          log.oldStatus === "Ordered" &&
+          log.newStatus !== "Ordered" &&
+          String(log.note || "").indexOf("[Cycle #") !== 0
+        ) {
+          // Deduct only if Admin manually reverted an erroneous Ordered status (not a Repeat Order cycle start)
+          orders = Math.max(0, orders - 1);
+        }
+      });
+
+      // Fallback for legacy Ordered rows in Leads_Master without a History_Audit entry
+      cachedLeads.forEach(L => {
+        if (L.currentStatus === "Ordered" && !auditedOrderPhones[L.phone]) {
+          if (!matchesPageFilter(L.pageSource, pageFilter)) return;
+          const closerId = L.convertedById || L.lastAgentId || L.firstAgentId;
+          if (!isAll && closerId !== agentId) return;
+
+          const convDate = parseDMYDate(L.convertedDate);
+          if (isDateInBounds(convDate, bounds)) {
+            orders++;
+            const knockDate = parseDMYDate(L.firstKnockDateTime);
+            if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) onDateOrders++;
+            else laterOrders++;
+          }
+        }
+      });
 
       let touches = 0;
       cachedAuditLogs.forEach(log => {
-        if (!matchesPageFilter(phonePageMap[log.phone], pageFilter)) return;
-        if (agentId !== "ALL" && log.agentId !== agentId) return;
+        const leadRec = leadByPhone[log.phone];
+        if (!matchesPageFilter(leadRec ? leadRec.pageSource : "", pageFilter)) return;
+        if (!isAll && log.agentId !== agentId) return;
         const tDate = parseDMYDate(log.timestamp);
         if (isDateInBounds(tDate, bounds)) touches++;
       });
@@ -1247,8 +1366,14 @@
           (L.currentStatus === "Not interested" ? "pill-no" :
           (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
 
+        const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
+        const cycle = Number(L.currentCycle || 1);
+        const cycleBadge = orders > 1 || cycle > 1
+          ? `<span class="cycle-tag">${orders > 0 ? orders + " Orders" : ""} • C#${cycle}</span>`
+          : "";
+
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
-          <td><strong>${cleanPhone}</strong><br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
+          <td><strong>${cleanPhone}</strong>${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}</td>
