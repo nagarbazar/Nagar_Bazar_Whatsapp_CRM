@@ -110,15 +110,13 @@
     .kpi-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
     }
-    .kpi-strip-5 {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px;
-    }
     .kpi-box {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .kpi-box .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-    .kpi-box .num { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .kpi-box .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; display: block; }
+    .kpi-box .sub-lbl { font-size: 0.71rem; color: #64748b; display: block; margin-top: 3px; }
+    .kpi-box .num { font-size: 1.45rem; font-weight: 700; color: var(--text); text-align: right; }
 
     .status-grid {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px;
@@ -153,14 +151,14 @@
     .dash-controls input, .dash-controls select { margin-bottom: 0; }
 
     @media (max-width: 1080px) {
-      .kpi-strip-5, .status-grid { grid-template-columns: repeat(3, 1fr); }
+      .kpi-strip, .status-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 980px) {
       .workspace-grid { grid-template-columns: 1fr; }
       .page-shell { padding: 14px 16px 24px; }
     }
     @media (max-width: 640px) {
-      .kpi-strip, .kpi-strip-5, .status-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-strip, .status-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .search-row { flex-direction: column; }
     }
@@ -463,7 +461,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
           <div>
             <h2 id="dashTitle" style="margin:0;">Agent Performance Dashboard</h2>
-            <p id="dashSubtitle" class="sub" style="margin:4px 0 0;">Track acquisition knocks, follow-up activity, and order conversions.</p>
+            <p id="dashSubtitle" class="sub" style="margin:4px 0 0;">Track acquisition knocks, worked leads, follow-up touches, and order conversions.</p>
           </div>
           <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="loadAllLeads()">Refresh Metrics</button>
         </div>
@@ -509,13 +507,44 @@
         </div>
       </div>
 
-      <!-- DASHBOARD KPI CARDS -->
-      <div class="kpi-strip-5">
-        <div class="kpi-box"><span class="lbl">Leads Captured</span><span class="num" id="dStatKnocks">0</span></div>
-        <div class="kpi-box"><span class="lbl">Orders Closed</span><span class="num" id="dStatOrders" style="color:var(--primary)">0</span></div>
-        <div class="kpi-box"><span class="lbl">Conversion Rate</span><span class="num" id="dStatConv" style="color:var(--accent)">0.00%</span></div>
-        <div class="kpi-box"><span class="lbl">Pending Follow-Ups</span><span class="num" id="dStatPending" style="color:var(--warn)">0</span></div>
-        <div class="kpi-box"><span class="lbl">Total Audit Touches</span><span class="num" id="dStatTouches">0</span></div>
+      <!-- DASHBOARD KPI CARDS (ROW 1: VOLUME & ORDERS) -->
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div><span class="lbl">New Leads Captured</span><span class="sub-lbl">First-time entries added</span></div>
+          <span class="num" id="dStatKnocks">0</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Unique Leads Worked</span><span class="sub-lbl">New + Repeat/Follow-up</span></div>
+          <span class="num" id="dStatWorked" style="color:var(--accent)">0</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Orders Closed</span><span class="sub-lbl" id="dStatOrderSplit">0 own • 0 repeat/other</span></div>
+          <span class="num" id="dStatOrders" style="color:var(--primary)">0</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Pending Follow-Ups</span><span class="sub-lbl">Active pipeline leads</span></div>
+          <span class="num" id="dStatPending" style="color:var(--warn)">0</span>
+        </div>
+      </div>
+
+      <!-- DASHBOARD KPI CARDS (ROW 2: SPLIT CONVERSION & AUDIT TOUCHES) -->
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div><span class="lbl">New Lead Conv %</span><span class="sub-lbl" id="dStatNewConvSub">Own orders ÷ New leads</span></div>
+          <span class="num" id="dStatNewConv" style="color:var(--primary)">0.00%</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Closing Efficiency %</span><span class="sub-lbl" id="dStatCloseConvSub">Orders ÷ Worked leads</span></div>
+          <span class="num" id="dStatCloseConv" style="color:var(--accent)">0.00%</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Order Conversion Timing</span><span class="sub-lbl">Same-day vs Follow-up</span></div>
+          <span class="num" id="dStatTiming" style="font-size:1.05rem;">0 same / 0 later</span>
+        </div>
+        <div class="kpi-box">
+          <div><span class="lbl">Total Audit Touches</span><span class="sub-lbl">Saved updates only</span></div>
+          <span class="num" id="dStatTouches">0</span>
+        </div>
       </div>
 
       <!-- LIFESPAN STATUS BREAKDOWN -->
@@ -539,13 +568,13 @@
               <tr>
                 <th>Agent ID & Name</th>
                 <th>Assigned Page</th>
-                <th>Shift</th>
-                <th>Leads Captured</th>
+                <th>New Leads</th>
+                <th>Worked Leads</th>
                 <th>Audit Touches</th>
                 <th>Orders Closed</th>
-                <th>On-Date / Later</th>
+                <th>New Lead Conv %</th>
+                <th>Closing Eff %</th>
                 <th>Pending</th>
-                <th>Conversion %</th>
               </tr>
             </thead>
             <tbody id="adminTeamBody"></tbody>
@@ -1174,8 +1203,14 @@
       return true;
     }
 
+    function isCycleReopenLog(note) {
+      return /^\[Cycle #\d+\s+Started\]/i.test(String(note || "").trim());
+    }
+
     function computeMetricsForAgent(agentId, pageFilter, bounds) {
-      let knocks = 0, orders = 0, onDateOrders = 0, laterOrders = 0, pending = 0;
+      let knocks = 0, orders = 0, ownLeadOrders = 0, repeatOrOtherOrders = 0;
+      let onDateOrders = 0, laterOrders = 0, pending = 0, touches = 0;
+
       const stCounts = {
         "New enroll": 0,
         "Customer wants time": 0,
@@ -1183,8 +1218,9 @@
         "Ordered": 0,
         "Not interested": 0
       };
-      const relatedLeads = [];
+
       const leadByPhone = {};
+      const workedPhonesSet = {};
       const isAll = agentId === "ALL";
 
       cachedLeads.forEach(L => {
@@ -1192,25 +1228,15 @@
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
 
         const knockDate = parseDMYDate(L.firstKnockDateTime);
-        const lastDate = parseDMYDate(L.lastUpdatedDateTime);
-        const ownerId = L.lastAgentId || L.firstAgentId;
-
         const matchKnockAgent = isAll || L.firstAgentId === agentId;
-        const matchOwnerAgent = isAll || ownerId === agentId;
 
-        if (matchKnockAgent && isDateInBounds(knockDate, bounds)) knocks++;
-
-        const inScopeForStatus = (matchKnockAgent && isDateInBounds(knockDate, bounds)) ||
-          (matchOwnerAgent && isDateInBounds(lastDate, bounds));
-
-        if (inScopeForStatus) {
-          if (Object.prototype.hasOwnProperty.call(stCounts, L.currentStatus)) stCounts[L.currentStatus]++;
-          if (L.currentStatus === "Customer wants time" || L.currentStatus === "Will be knocked soon") pending++;
-          relatedLeads.push(L);
+        if (matchKnockAgent && isDateInBounds(knockDate, bounds)) {
+          knocks++;
+          workedPhonesSet[L.phone] = true;
         }
       });
 
-      // Count every individual order conversion across all cycles from History_Audit
+      // Evaluate real saved updates (excluding Repeat Cycle reopen clicks) & individual order conversions
       const auditedOrderPhones = {};
       cachedAuditLogs.forEach(log => {
         const leadRec = leadByPhone[log.phone];
@@ -1218,21 +1244,32 @@
         if (!matchesPageFilter(leadPage, pageFilter)) return;
         if (!isAll && log.agentId !== agentId) return;
 
-        const convDate = parseDMYDate(log.timestamp);
-        if (!isDateInBounds(convDate, bounds)) return;
+        const tDate = parseDMYDate(log.timestamp);
+        if (!isDateInBounds(tDate, bounds)) return;
+
+        // Ignore system reopen entries for Audit Touches & Worked Leads
+        if (isCycleReopenLog(log.note)) return;
+
+        touches++;
+        workedPhonesSet[log.phone] = true;
 
         if (log.newStatus === "Ordered" && log.oldStatus !== "Ordered") {
           auditedOrderPhones[log.phone] = true;
           orders++;
+
+          const isOwnFirstLead = isAll || (leadRec && leadRec.firstAgentId === agentId);
+          const isFirstCycleOrder = /^\[Cycle #1\b/i.test(String(log.note || "")) || !/^\[Cycle #/i.test(String(log.note || ""));
+
+          if (isOwnFirstLead && isFirstCycleOrder) {
+            ownLeadOrders++;
+          } else {
+            repeatOrOtherOrders++;
+          }
+
           const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
-          if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) onDateOrders++;
+          if (knockDate && tDate && knockDate.getTime() === tDate.getTime()) onDateOrders++;
           else laterOrders++;
-        } else if (
-          log.oldStatus === "Ordered" &&
-          log.newStatus !== "Ordered" &&
-          String(log.note || "").indexOf("[Cycle #") !== 0
-        ) {
-          // Deduct only if Admin manually reverted an erroneous Ordered status (not a Repeat Order cycle start)
+        } else if (log.oldStatus === "Ordered" && log.newStatus !== "Ordered") {
           orders = Math.max(0, orders - 1);
         }
       });
@@ -1247,6 +1284,10 @@
           const convDate = parseDMYDate(L.convertedDate);
           if (isDateInBounds(convDate, bounds)) {
             orders++;
+            workedPhonesSet[L.phone] = true;
+            if (isAll || L.firstAgentId === agentId) ownLeadOrders++;
+            else repeatOrOtherOrders++;
+
             const knockDate = parseDMYDate(L.firstKnockDateTime);
             if (knockDate && convDate && knockDate.getTime() === convDate.getTime()) onDateOrders++;
             else laterOrders++;
@@ -1254,17 +1295,40 @@
         }
       });
 
-      let touches = 0;
-      cachedAuditLogs.forEach(log => {
-        const leadRec = leadByPhone[log.phone];
-        if (!matchesPageFilter(leadRec ? leadRec.pageSource : "", pageFilter)) return;
-        if (!isAll && log.agentId !== agentId) return;
-        const tDate = parseDMYDate(log.timestamp);
-        if (isDateInBounds(tDate, bounds)) touches++;
+      // Build related leads & lifespan status breakdown from leads worked/captured in scope
+      const relatedLeads = [];
+      cachedLeads.forEach(L => {
+        if (!matchesPageFilter(L.pageSource, pageFilter)) return;
+        const lastDate = parseDMYDate(L.lastUpdatedDateTime);
+        const ownerId = L.lastAgentId || L.firstAgentId;
+        const matchOwnerAgent = isAll || ownerId === agentId;
+
+        if (workedPhonesSet[L.phone] || (matchOwnerAgent && isDateInBounds(lastDate, bounds))) {
+          if (Object.prototype.hasOwnProperty.call(stCounts, L.currentStatus)) stCounts[L.currentStatus]++;
+          if (L.currentStatus === "Customer wants time" || L.currentStatus === "Will be knocked soon") pending++;
+          relatedLeads.push(L);
+        }
       });
 
-      const convRate = knocks > 0 ? ((orders / knocks) * 100).toFixed(2) + "%" : "0.00%";
-      return { knocks, orders, onDateOrders, laterOrders, pending, touches, convRate, stCounts, relatedLeads };
+      const workedLeads = Object.keys(workedPhonesSet).length;
+      const newLeadConvRate = knocks > 0 ? ((ownLeadOrders / knocks) * 100).toFixed(2) + "%" : "0.00%";
+      const closingRate = workedLeads > 0 ? ((orders / workedLeads) * 100).toFixed(2) + "%" : "0.00%";
+
+      return {
+        knocks,
+        workedLeads,
+        orders,
+        ownLeadOrders,
+        repeatOrOtherOrders,
+        onDateOrders,
+        laterOrders,
+        pending,
+        touches,
+        newLeadConvRate,
+        closingRate,
+        stCounts,
+        relatedLeads
+      };
     }
 
     function renderAgentDashboard() {
@@ -1280,21 +1344,28 @@
 
       if (canSeeAll && targetAgentId === "ALL") {
         document.getElementById("dashTitle").textContent = "Team Overview Dashboard — Nagar Bazar & Meena Diaper";
-        document.getElementById("dashSubtitle").textContent = "Full team acquisition, follow-up activity, and conversion metrics across assigned pages.";
+        document.getElementById("dashSubtitle").textContent = "Full team acquisition, worked leads, follow-up touches, and split conversion metrics.";
       } else {
         const found = cachedAgents.find(a => a.id === targetAgentId);
         const label = targetAgentId === currentAgent.id
           ? `${currentAgent.id} • ${currentAgent.name}`
           : (found ? `${found.id} • ${found.name}` : targetAgentId);
         document.getElementById("dashTitle").textContent = `Performance Dashboard — ${label}`;
-        document.getElementById("dashSubtitle").textContent = "Individual leads captured, follow-up touches, and conversion performance.";
+        document.getElementById("dashSubtitle").textContent = "Individual acquisition, worked leads, follow-up touches, and conversion efficiency.";
         document.getElementById("agentLeadsTitle").textContent = `Leads & Activity — ${label}`;
       }
 
       document.getElementById("dStatKnocks").textContent = metrics.knocks;
+      document.getElementById("dStatWorked").textContent = metrics.workedLeads;
       document.getElementById("dStatOrders").textContent = metrics.orders;
-      document.getElementById("dStatConv").textContent = metrics.convRate;
+      document.getElementById("dStatOrderSplit").textContent = `${metrics.ownLeadOrders} own • ${metrics.repeatOrOtherOrders} repeat/other`;
       document.getElementById("dStatPending").textContent = metrics.pending;
+
+      document.getElementById("dStatNewConv").textContent = metrics.newLeadConvRate;
+      document.getElementById("dStatNewConvSub").textContent = `${metrics.ownLeadOrders} of ${metrics.knocks} new leads`;
+      document.getElementById("dStatCloseConv").textContent = metrics.closingRate;
+      document.getElementById("dStatCloseConvSub").textContent = `${metrics.orders} of ${metrics.workedLeads} worked leads`;
+      document.getElementById("dStatTiming").textContent = `${metrics.onDateOrders} same / ${metrics.laterOrders} later`;
       document.getElementById("dStatTouches").textContent = metrics.touches;
 
       document.getElementById("dStNew").textContent = metrics.stCounts["New enroll"];
@@ -1336,13 +1407,16 @@
         return `<tr class="lead-row" onclick="selectAgentInDashboard('${ag.id}')">
           <td><strong>${ag.id}</strong> • ${ag.name}${statusBadge}</td>
           <td>${pageLabel}</td>
-          <td>${ag.shift || "-"}</td>
           <td><strong>${m.knocks}</strong></td>
+          <td style="color:var(--accent); font-weight:600;">${m.workedLeads}</td>
           <td>${m.touches}</td>
-          <td style="color:var(--primary); font-weight:700;">${m.orders}</td>
-          <td style="font-size:0.8rem; color:var(--muted);">${m.onDateOrders} same / ${m.laterOrders} later</td>
+          <td>
+            <strong style="color:var(--primary);">${m.orders}</strong>
+            <br><span style="font-size:0.74rem; color:var(--muted);">${m.ownLeadOrders} own / ${m.repeatOrOtherOrders} rep</span>
+          </td>
+          <td><span class="pill ${m.ownLeadOrders > 0 ? 'pill-ordered' : 'pill-new'}">${m.newLeadConvRate}</span></td>
+          <td><span class="pill ${m.orders > 0 ? 'pill-exist' : 'pill-new'}">${m.closingRate}</span></td>
           <td style="color:var(--warn); font-weight:600;">${m.pending}</td>
-          <td><span class="pill ${m.orders > 0 ? 'pill-ordered' : 'pill-new'}">${m.convRate}</span></td>
         </tr>`;
       }).join("");
     }
