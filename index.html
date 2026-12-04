@@ -76,6 +76,11 @@
       color: #fff; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-wa:hover { background: #15803d; }
+    .btn-copy-uname {
+      background: #0284c7; font-size: 0.82rem; padding: 8px 14px;
+      color: #fff; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-copy-uname:hover { background: #0369a1; }
 
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
@@ -105,6 +110,22 @@
       display: inline-block; background: rgba(245,158,11,0.16); color: var(--warn);
       border: 1px solid rgba(245,158,11,0.35); padding: 4px 11px; border-radius: 999px;
       font-size: 0.76rem; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .tag-uname {
+      display: inline-block; background: rgba(56,189,248,0.14); color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.3); padding: 2px 7px; border-radius: 6px;
+      font-size: 0.68rem; font-weight: 700; margin-left: 5px;
+    }
+
+    .link-phone-box {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 12px 14px 2px;
+      margin-bottom: 14px;
+    }
+    .link-phone-box label {
+      color: var(--accent);
     }
 
     .kpi-strip {
@@ -288,11 +309,11 @@
       <!-- LEFT COLUMN: SEARCH + AUDIT TIMELINE -->
       <div>
         <div class="card">
-          <h2>1. WhatsApp Number Lookup</h2>
-          <p class="sub">Paste or enter any local or international WhatsApp number (e.g., <code>+880 1310-631866</code>, <code>+91 98765 43210</code>, <code>+971 50 123 4567</code>).</p>
+          <h2>1. WhatsApp Number or @Username Lookup</h2>
+          <p class="sub">Paste or enter any WhatsApp number (<code>+880 1310-631866</code>, <code>+91...</code>) or WhatsApp <code>@username</code> (e.g., <code>@alaminislam17</code>).</p>
 
           <div class="search-row">
-            <input type="text" id="phoneInput" placeholder="+880 1310-631866 / +91 98765 43210"
+            <input type="text" id="phoneInput" placeholder="+880 1310-631866 or @username"
               oninput="previewNormalized()" onkeydown="if(event.key==='Enter') lookupPhone()" />
             <button type="button" class="btn-sec" onclick="pasteAndSearch()">Paste & Check</button>
             <button type="button" id="checkBtn" onclick="lookupPhone()">Search</button>
@@ -308,6 +329,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button type="button" id="repeatCycleBtn" class="btn-repeat hidden" onclick="startRepeatCycle()">🔄 Start Repeat Order</button>
               <a id="waDirectLink" href="#" target="_blank" class="btn-wa">Open WhatsApp</a>
+              <button type="button" id="copyUnameBtn" class="btn-copy-uname hidden" onclick="copyUsername()">📋 Copy @username</button>
               <button type="button" class="btn-sec" style="padding:7px 12px; font-size:0.8rem;" onclick="resetSearch()">Clear / New</button>
             </div>
           </div>
@@ -325,7 +347,7 @@
       <div>
         <div id="formPlaceholder" class="card" style="text-align:center; padding:48px 24px; color:var(--muted);">
           <h2 style="color:var(--text); margin-bottom:8px;">Ready for Customer Lookup</h2>
-          <p class="sub" style="margin:0;">Search any WhatsApp number on the left to log a new acquisition knock or update an existing prospect's status.</p>
+          <p class="sub" style="margin:0;">Search any WhatsApp number or @username on the left to log a new acquisition knock or update an existing prospect's status.</p>
         </div>
 
         <div id="formCard" class="card hidden">
@@ -334,13 +356,19 @@
 
           <div class="grid-2">
             <div>
-              <label>WhatsApp Number (Locked)</label>
+              <label id="verifiedPhoneLabel">WhatsApp Number (Locked)</label>
               <input type="text" id="verifiedPhone" readonly />
             </div>
             <div>
               <label>Page Source</label>
               <select id="pageSource"></select>
             </div>
+          </div>
+
+          <!-- OPTIONAL PHONE LINK BOX WHEN RECORD IS CURRENTLY A @USERNAME -->
+          <div id="linkedPhoneWrap" class="link-phone-box hidden">
+            <label>Link Real Phone Number (Optional — Once Customer Shares Number)</label>
+            <input type="text" id="linkedPhoneInput" placeholder="e.g., 01712345678 or +91 98765 43210 (leave blank if not shared yet)" />
           </div>
 
           <div class="grid-2">
@@ -419,7 +447,7 @@
         </div>
 
         <div class="grid-3">
-          <input type="text" id="filterSearch" placeholder="Search by phone number (+91, 01...) or customer name..." oninput="renderLeadsTable()" />
+          <input type="text" id="filterSearch" placeholder="Search by phone number, @username, or customer name..." oninput="renderLeadsTable()" />
           <select id="filterStatus" onchange="renderLeadsTable()">
             <option value="">All Lifespan Statuses (0)</option>
             <option value="New enroll">New enroll (0)</option>
@@ -439,7 +467,7 @@
           <table>
             <thead>
               <tr>
-                <th>WhatsApp Number & Name</th>
+                <th>WhatsApp Number / @Username</th>
                 <th>Page Source</th>
                 <th>Current Status</th>
                 <th>Next Follow-Up</th>
@@ -592,7 +620,7 @@
           <table>
             <thead>
               <tr>
-                <th>WhatsApp Number & Name</th>
+                <th>WhatsApp Number / @Username</th>
                 <th>Page Source</th>
                 <th>Current Status</th>
                 <th>First Knock</th>
@@ -621,6 +649,8 @@
     function normalizePhoneClient(raw) {
       if (!raw) return "";
       let cleaned = String(raw).replace(/[\u200B-\u200F\u202A-\u202E\u00A0]/g, "").trim();
+      if (cleaned.startsWith("@")) return "";
+
       const hasIntlPrefix = cleaned.startsWith("+") || cleaned.startsWith("00");
       let digits = cleaned.replace(/\D/g, "");
 
@@ -635,17 +665,40 @@
       return "";
     }
 
+    function normalizeIdentifierClient(raw) {
+      if (!raw) return "";
+      let cleaned = String(raw).replace(/[\u200B-\u200F\u202A-\u202E\u00A0]/g, "").trim();
+      if (!cleaned) return "";
+
+      const firstToken = cleaned.split(/\s+/)[0];
+      if (firstToken.startsWith("@")) {
+        const uname = firstToken.slice(1).toLowerCase();
+        if (/^[a-z0-9._]{3,35}$/.test(uname)) {
+          return "@" + uname;
+        }
+        return "";
+      }
+
+      return normalizePhoneClient(cleaned);
+    }
+
     function getWaMeDigits(normalizedPhone) {
-      if (!normalizedPhone) return "";
+      if (!normalizedPhone || String(normalizedPhone).startsWith("@")) return "";
       if (/^01[3-9]\d{8}$/.test(normalizedPhone)) return "88" + normalizedPhone;
       return normalizedPhone.replace(/\D/g, "");
     }
 
     function previewNormalized() {
       const val = document.getElementById("phoneInput").value;
-      const norm = normalizePhoneClient(val);
+      const norm = normalizeIdentifierClient(val);
       const el = document.getElementById("normPreview");
-      el.textContent = norm ? `Formatted WhatsApp Number: ${norm}` : "";
+      if (!norm) {
+        el.textContent = "";
+      } else if (norm.startsWith("@")) {
+        el.textContent = `Formatted WhatsApp @username: ${norm}`;
+      } else {
+        el.textContent = `Formatted WhatsApp Number: ${norm}`;
+      }
     }
 
     async function pasteAndSearch() {
@@ -658,6 +711,40 @@
         }
       } catch (e) {
         showMsg("lookupMsg", "Clipboard access was blocked by the browser. Please paste using Ctrl+V.", false);
+      }
+    }
+
+    function copyUsername() {
+      const val = document.getElementById("verifiedPhone").value;
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => {
+        const btn = document.getElementById("copyUnameBtn");
+        const old = btn.textContent;
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1500);
+      });
+    }
+
+    function updateIdentifierActionUI(identifier) {
+      const isUname = String(identifier).startsWith("@");
+      document.getElementById("verifiedPhone").value = identifier;
+      document.getElementById("verifiedPhoneLabel").textContent = isUname
+        ? "WhatsApp @username (Locked)"
+        : "WhatsApp Number (Locked)";
+
+      const linkWrap = document.getElementById("linkedPhoneWrap");
+      linkWrap.classList.toggle("hidden", !isUname);
+      document.getElementById("linkedPhoneInput").value = "";
+
+      const waLink = document.getElementById("waDirectLink");
+      const copyBtn = document.getElementById("copyUnameBtn");
+      if (isUname) {
+        waLink.classList.add("hidden");
+        copyBtn.classList.remove("hidden");
+      } else {
+        waLink.href = `https://wa.me/${getWaMeDigits(identifier)}`;
+        waLink.classList.remove("hidden");
+        copyBtn.classList.add("hidden");
       }
     }
 
@@ -771,6 +858,7 @@
     function resetSearch() {
       document.getElementById("phoneInput").value = "";
       document.getElementById("normPreview").textContent = "";
+      document.getElementById("linkedPhoneInput").value = "";
       document.getElementById("formCard").classList.add("hidden");
       document.getElementById("timelineCard").classList.add("hidden");
       document.getElementById("repeatCycleBtn").classList.add("hidden");
@@ -781,6 +869,7 @@
     }
 
     function applyLeadToWorkspace(L) {
+      updateIdentifierActionUI(L.phone);
       configurePageSourceDropdown(L.pageSource);
 
       const isOrdered = L.currentStatus === "Ordered";
@@ -837,26 +926,26 @@
       document.getElementById("repeatCycleBtn").classList.add("hidden");
       document.getElementById("formPlaceholder").classList.remove("hidden");
 
-      const rawPhone = directPhone || document.getElementById("phoneInput").value.trim();
-      if (!rawPhone) return showMsg("lookupMsg", "Please enter a WhatsApp phone number to search.", false);
+      const rawInput = directPhone || document.getElementById("phoneInput").value.trim();
+      if (!rawInput) return showMsg("lookupMsg", "Please enter a WhatsApp number or @username to search.", false);
 
       const btn = document.getElementById("checkBtn");
       btn.disabled = true; btn.textContent = "Searching...";
 
       try {
-        const data = await callApi({ action: "lookup", phone: rawPhone });
+        const data = await callApi({ action: "lookup", phone: rawInput });
         if (!data.success) {
           showMsg("lookupMsg", data.message, false);
           return;
         }
 
-        const resolvedPhone =
-          normalizePhoneClient(data.phone) ||
-          normalizePhoneClient(data.lead && data.lead.phone) ||
-          normalizePhoneClient(rawPhone);
+        const resolvedId =
+          normalizeIdentifierClient(data.phone) ||
+          normalizeIdentifierClient(data.lead && data.lead.phone) ||
+          normalizeIdentifierClient(rawInput);
 
-        if (!resolvedPhone) {
-          showMsg("lookupMsg", "Invalid phone number. Include the country code for international numbers (e.g., +91...).", false);
+        if (!resolvedId) {
+          showMsg("lookupMsg", "Invalid WhatsApp number or @username. Enter a valid number (e.g., 017...) or @username.", false);
           return;
         }
 
@@ -864,18 +953,20 @@
         document.getElementById("formCard").classList.remove("hidden");
         document.getElementById("timelineCard").classList.remove("hidden");
 
-        document.getElementById("verifiedPhone").value = resolvedPhone;
-        document.getElementById("waDirectLink").href = `https://wa.me/${getWaMeDigits(resolvedPhone)}`;
+        updateIdentifierActionUI(resolvedId);
         document.getElementById("leadNote").value = "";
         document.getElementById("nextFollowup").value = "";
 
         if (!data.found) {
           configurePageSourceDropdown();
           const badge = document.getElementById("leadBadge");
-          badge.textContent = "NEW PROSPECT • FIRST ENTRY";
+          badge.textContent = resolvedId.startsWith("@")
+            ? "NEW PROSPECT • @USERNAME ENTRY"
+            : "NEW PROSPECT • FIRST ENTRY";
           badge.className = "pill pill-new";
-          document.getElementById("metaInfo").innerHTML =
-            "This number is not in the database yet. Saving this form will automatically log the initial acquisition date, time, and agent.";
+          document.getElementById("metaInfo").innerHTML = resolvedId.startsWith("@")
+            ? "This @username is not in the database yet. Save now to track follow-ups, and link their phone number later when they share it."
+            : "This number is not in the database yet. Saving this form will automatically log the initial acquisition date, time, and agent.";
 
           document.getElementById("custName").value = "";
           document.getElementById("custAge").value = "";
@@ -947,6 +1038,9 @@
     async function saveLead() {
       clearMsg("saveMsg");
       const phone = document.getElementById("verifiedPhone").value;
+      const linkedPhone = phone.startsWith("@")
+        ? document.getElementById("linkedPhoneInput").value.trim()
+        : "";
       const customerName = document.getElementById("custName").value.trim();
       const age = document.getElementById("custAge").value.trim();
       const gender = document.getElementById("custGender").value;
@@ -969,6 +1063,7 @@
         const data = await callApi({
           action: "saveLead",
           phone,
+          linkedPhone,
           customerName,
           age,
           gender,
@@ -983,13 +1078,16 @@
         });
 
         if (data.success) {
+          const finalId = normalizeIdentifierClient(data.phone) || phone;
+          updateIdentifierActionUI(finalId);
+
           document.getElementById("historyBox").textContent = data.historyLog;
           document.getElementById("historySection").classList.remove("hidden");
           document.getElementById("leadNote").value = "";
           await loadAllLeads();
 
           if (status === "Ordered") {
-            const updatedLead = cachedLeads.find(item => (normalizePhoneClient(item.phone) || item.phone) === phone);
+            const updatedLead = cachedLeads.find(item => (normalizeIdentifierClient(item.phone) || item.phone) === finalId);
             if (updatedLead) {
               updatedLead.historyLog = data.historyLog;
               applyLeadToWorkspace(updatedLead);
@@ -1072,17 +1170,18 @@
 
     function renderLeadsTable() {
       const q = document.getElementById("filterSearch").value.trim().toLowerCase();
-      const qNorm = normalizePhoneClient(q);
+      const qNorm = normalizeIdentifierClient(q);
       const st = document.getElementById("filterStatus").value;
       const pg = document.getElementById("filterPage").value;
 
       const pageAndSearchMatched = cachedLeads.filter(L => {
         if (!matchesPageFilter(L.pageSource, pg)) return false;
         if (q) {
-          const cleanLPhone = normalizePhoneClient(L.phone) || L.phone;
+          const cleanLPhone = normalizeIdentifierClient(L.phone) || L.phone;
           const matchPhone = cleanLPhone.toLowerCase().includes((qNorm || q).toLowerCase());
+          const matchPrevUname = L.prevUsername && L.prevUsername.toLowerCase().includes(q);
           const matchName = L.customerName.toLowerCase().includes(q);
-          if (!matchPhone && !matchName) return false;
+          if (!matchPhone && !matchPrevUname && !matchName) return false;
         }
         return true;
       });
@@ -1101,7 +1200,7 @@
       }
 
       tbody.innerHTML = filtered.slice(0, 150).map(L => {
-        const cleanPhone = normalizePhoneClient(L.phone) || L.phone;
+        const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
           (L.currentStatus === "Not interested" ? "pill-no" :
           (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
@@ -1111,9 +1210,12 @@
         const cycleBadge = orders > 1 || cycle > 1
           ? `<span class="cycle-tag">${orders > 0 ? orders + " Orders" : ""} • C#${cycle}</span>`
           : "";
+        const unameBadge = cleanPhone.startsWith("@")
+          ? `<span class="tag-uname">@username</span>`
+          : (L.prevUsername ? `<span class="tag-uname">was ${L.prevUsername}</span>` : "");
 
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
-          <td><strong>${cleanPhone}</strong>${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
+          <td><strong>${cleanPhone}</strong>${unameBadge}${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td>${L.nextFollowupDate || "-"}</td>
@@ -1124,7 +1226,7 @@
     }
 
     function openLeadFromList(phone) {
-      const clean = normalizePhoneClient(phone) || phone;
+      const clean = normalizeIdentifierClient(phone) || phone;
       switchTab("update");
       document.getElementById("phoneInput").value = clean;
       previewNormalized();
@@ -1236,7 +1338,6 @@
         }
       });
 
-      // Evaluate real saved updates (excluding Repeat Cycle reopen clicks) & individual order conversions
       const auditedOrderPhones = {};
       cachedAuditLogs.forEach(log => {
         const leadRec = leadByPhone[log.phone];
@@ -1247,7 +1348,6 @@
         const tDate = parseDMYDate(log.timestamp);
         if (!isDateInBounds(tDate, bounds)) return;
 
-        // Ignore system reopen entries for Audit Touches & Worked Leads
         if (isCycleReopenLog(log.note)) return;
 
         touches++;
@@ -1274,7 +1374,6 @@
         }
       });
 
-      // Fallback for legacy Ordered rows in Leads_Master without a History_Audit entry
       cachedLeads.forEach(L => {
         if (L.currentStatus === "Ordered" && !auditedOrderPhones[L.phone]) {
           if (!matchesPageFilter(L.pageSource, pageFilter)) return;
@@ -1295,7 +1394,6 @@
         }
       });
 
-      // Build related leads & lifespan status breakdown from leads worked/captured in scope
       const relatedLeads = [];
       cachedLeads.forEach(L => {
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
@@ -1435,7 +1533,7 @@
       }
 
       tbody.innerHTML = leadsList.slice(0, 150).map(L => {
-        const cleanPhone = normalizePhoneClient(L.phone) || L.phone;
+        const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
           (L.currentStatus === "Not interested" ? "pill-no" :
           (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
@@ -1445,9 +1543,12 @@
         const cycleBadge = orders > 1 || cycle > 1
           ? `<span class="cycle-tag">${orders > 0 ? orders + " Orders" : ""} • C#${cycle}</span>`
           : "";
+        const unameBadge = cleanPhone.startsWith("@")
+          ? `<span class="tag-uname">@username</span>`
+          : (L.prevUsername ? `<span class="tag-uname">was ${L.prevUsername}</span>` : "");
 
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
-          <td><strong>${cleanPhone}</strong>${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
+          <td><strong>${cleanPhone}</strong>${unameBadge}${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}</td>
