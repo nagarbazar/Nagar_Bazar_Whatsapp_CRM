@@ -56,6 +56,10 @@
       background: #070b14; color: var(--accent); font-weight: 700;
       letter-spacing: 0.03em; cursor: not-allowed; border-color: #1e293b;
     }
+    select option:disabled {
+      color: #64748b;
+      background: #0b1120;
+    }
     button {
       padding: 11px 18px; border: none; border-radius: 9px;
       background: var(--primary); color: #fff; font-weight: 600;
@@ -140,13 +144,13 @@
     .kpi-box .num { font-size: 1.45rem; font-weight: 700; color: var(--text); text-align: right; }
 
     .status-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px;
     }
     .status-mini {
       background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
       padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
     }
-    .status-mini .s-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .status-mini .s-lbl { font-size: 0.73rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
     .status-mini .s-val { font-size: 1.3rem; font-weight: 700; color: var(--text); }
 
     .nav-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
@@ -171,7 +175,7 @@
     }
     .dash-controls input, .dash-controls select { margin-bottom: 0; }
 
-    @media (max-width: 1080px) {
+    @media (max-width: 1180px) {
       .kpi-strip, .status-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 980px) {
@@ -192,6 +196,7 @@
     .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
     .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); border: 1px solid rgba(16,185,129,0.35); }
     .pill-no { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .pill-noresp { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
     .cycle-tag {
       display: inline-block; background: rgba(245,158,11,0.14); color: var(--warn);
       border: 1px solid rgba(245,158,11,0.3); padding: 2px 7px; border-radius: 6px;
@@ -401,12 +406,14 @@
           <div class="grid-2">
             <div>
               <label>Customer Lifespan Status <span class="req">*</span></label>
-              <select id="leadStatus">
+              <select id="leadStatus" onchange="onLeadStatusChange()">
                 <option value="New enroll">New enroll</option>
                 <option value="Customer wants time">Customer wants time</option>
                 <option value="Will be knocked soon">Will be knocked soon</option>
+                <option value="No Response">No Response</option>
                 <option value="Not interested">Not interested</option>
                 <option value="Ordered">Ordered</option>
+                <option value="Order Cancelled" id="optOrderCancelled" disabled>Order Cancelled (Locked — 0 Orders)</option>
               </select>
             </div>
             <div>
@@ -421,12 +428,13 @@
           </div>
 
           <label>Conversation Note (Optional)</label>
-          <textarea id="leadNote" rows="3" placeholder="Add product inquiry, size/quantity preference, or follow-up context..."></textarea>
+          <textarea id="leadNote" rows="3" placeholder="Add product inquiry, size/quantity preference, or cancellation reason..."></textarea>
           <div class="chips">
             <span class="chip" onclick="addQuickNote('Price & package details shared')">+ Price shared</span>
             <span class="chip" onclick="addQuickNote('Size & weight guidance requested')">+ Size inquiry</span>
             <span class="chip" onclick="addQuickNote('Customer requested time to confirm')">+ Will confirm later</span>
             <span class="chip" onclick="addQuickNote('Order confirmed (COD)')">+ Order confirmed</span>
+            <span class="chip" onclick="addQuickNote('Order cancelled by customer')">+ Order cancelled</span>
           </div>
 
           <button id="saveBtn" class="btn-full" onclick="saveLead()">Save & Update Record</button>
@@ -453,13 +461,16 @@
             <option value="New enroll">New enroll (0)</option>
             <option value="Customer wants time">Customer wants time (0)</option>
             <option value="Will be knocked soon">Will be knocked soon (0)</option>
+            <option value="No Response">No Response (0)</option>
             <option value="Not interested">Not interested (0)</option>
             <option value="Ordered">Ordered (0)</option>
+            <option value="Order Cancelled">Order Cancelled (0)</option>
           </select>
           <select id="filterPage" onchange="renderLeadsTable()">
-            <option value="ALL">All Pages (Nagar Bazar + Meena Diaper)</option>
-            <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+            <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Other Page)</option>
+            <option value="Nagar Bazar">Nagar Bazar</option>
             <option value="Meena Diaper">Meena Diaper</option>
+            <option value="Other Page">Other Page</option>
           </select>
         </div>
 
@@ -527,9 +538,10 @@
           <div>
             <label>Page Filter</label>
             <select id="dashPageFilter" onchange="renderAgentDashboard()">
-              <option value="ALL">All Pages (Nagar Bazar + Meena Diaper)</option>
-              <option value="Nagar Bazar Page">Nagar Bazar Page</option>
+              <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Other Page)</option>
+              <option value="Nagar Bazar">Nagar Bazar</option>
               <option value="Meena Diaper">Meena Diaper</option>
+              <option value="Other Page">Other Page</option>
             </select>
           </div>
         </div>
@@ -580,8 +592,9 @@
         <div class="status-mini"><span class="s-lbl">New Enroll</span><span class="s-val" id="dStNew" style="color:var(--accent)">0</span></div>
         <div class="status-mini"><span class="s-lbl">Wants Time</span><span class="s-val" id="dStTime" style="color:var(--warn)">0</span></div>
         <div class="status-mini"><span class="s-lbl">Knocked Soon</span><span class="s-val" id="dStSoon">0</span></div>
+        <div class="status-mini"><span class="s-lbl">No Response</span><span class="s-val" id="dStNoResp" style="color:#cbd5e1">0</span></div>
         <div class="status-mini"><span class="s-lbl">Ordered</span><span class="s-val" id="dStOrdered" style="color:var(--primary)">0</span></div>
-        <div class="status-mini"><span class="s-lbl">Not Interested</span><span class="s-val" id="dStNo" style="color:var(--danger)">0</span></div>
+        <div class="status-mini"><span class="s-lbl">Not Interested / Cancel</span><span class="s-val" id="dStNo" style="color:var(--danger)">0</span></div>
       </div>
 
       <!-- TEAM COMPARISON TABLE -->
@@ -643,6 +656,8 @@
     let cachedLeads = [];
     let cachedAuditLogs = [];
     let cachedAgents = [];
+    let currentLeadOrderCount = 0;
+    let currentLeadStatusBeforeEdit = "";
 
     if (currentAgent) initApp();
 
@@ -798,18 +813,79 @@
       return currentAgent && (currentAgent.role === "Admin" || !currentAgent.workedOn);
     }
 
+    function canonicalPageOption(rawPage) {
+      const low = String(rawPage || "").trim().toLowerCase();
+      if (low === "nagar bazar" || low === "nagar bazar page") return "Nagar Bazar";
+      if (low === "meena diaper" || low === "meena diaper page") return "Meena Diaper";
+      if (low === "other page") return "Other Page";
+      return "";
+    }
+
     function configurePageSourceDropdown(existingLeadPage) {
       const sel = document.getElementById("pageSource");
-      const existingClean = existingLeadPage !== undefined ? String(existingLeadPage || "").trim() : null;
+      sel.innerHTML =
+        `<option value="Nagar Bazar">Nagar Bazar</option>` +
+        `<option value="Meena Diaper">Meena Diaper</option>` +
+        `<option value="Other Page">Other Page</option>`;
 
-      if (currentAgent.role === "Admin" || !currentAgent.workedOn) {
-        sel.innerHTML = `<option value="Nagar Bazar Page">Nagar Bazar Page</option><option value="Meena Diaper">Meena Diaper</option>`;
-        if (existingClean && Array.from(sel.options).some(o => o.value === existingClean)) {
-          sel.value = existingClean;
+      const mappedExisting = existingLeadPage !== undefined ? canonicalPageOption(existingLeadPage) : "";
+      if (mappedExisting) {
+        sel.value = mappedExisting;
+        return;
+      }
+
+      const mappedAssigned = canonicalPageOption(currentAgent && currentAgent.workedOn);
+      if (mappedAssigned) {
+        sel.value = mappedAssigned;
+      } else {
+        sel.value = "Nagar Bazar";
+      }
+    }
+
+    function syncCancelOptionAndSaveLock() {
+      const statusSel = document.getElementById("leadStatus");
+      const cancelOpt = document.getElementById("optOrderCancelled");
+      const saveBtn = document.getElementById("saveBtn");
+
+      if (currentLeadOrderCount >= 1) {
+        cancelOpt.disabled = false;
+        cancelOpt.textContent = `Order Cancelled (Active Orders: ${currentLeadOrderCount})`;
+      } else {
+        cancelOpt.disabled = true;
+        cancelOpt.textContent = "Order Cancelled (Locked — 0 Orders)";
+        if (statusSel.value === "Order Cancelled" && currentLeadStatusBeforeEdit !== "Order Cancelled") {
+          statusSel.value = "New enroll";
+        }
+      }
+
+      if (statusSel.value === "Order Cancelled" && currentLeadOrderCount <= 0) {
+        saveBtn.disabled = true;
+        showMsg("saveMsg", "Order Cancelled is locked because this customer has 0 active orders. Select another status to continue.", false);
+        return;
+      }
+
+      if (currentLeadStatusBeforeEdit === "Ordered" && currentAgent && currentAgent.role !== "Admin") {
+        if (statusSel.value === "Order Cancelled" && currentLeadOrderCount >= 1) {
+          saveBtn.disabled = false;
+          clearMsg("saveMsg");
+        } else {
+          saveBtn.disabled = true;
+          showMsg(
+            "saveMsg",
+            "Order completed. Select 'Order Cancelled' to cancel 1 order, or click '🔄 Start Repeat Order' on the left for a new order.",
+            false
+          );
         }
       } else {
-        sel.innerHTML = `<option value="${currentAgent.workedOn}" selected>${currentAgent.workedOn}</option>`;
+        saveBtn.disabled = false;
+        if (currentLeadStatusBeforeEdit !== "Ordered") {
+          clearMsg("saveMsg");
+        }
       }
+    }
+
+    function onLeadStatusChange() {
+      syncCancelOptionAndSaveLock();
     }
 
     function initApp() {
@@ -856,6 +932,8 @@
     }
 
     function resetSearch() {
+      currentLeadOrderCount = 0;
+      currentLeadStatusBeforeEdit = "";
       document.getElementById("phoneInput").value = "";
       document.getElementById("normPreview").textContent = "";
       document.getElementById("linkedPhoneInput").value = "";
@@ -876,10 +954,12 @@
       const orderCount = Number(L.orderCount || (isOrdered ? 1 : 0));
       const cycle = Number(L.currentCycle || 1);
 
+      currentLeadOrderCount = orderCount;
+      currentLeadStatusBeforeEdit = L.currentStatus;
+
       const badge = document.getElementById("leadBadge");
       const meta = document.getElementById("metaInfo");
       const histSec = document.getElementById("historySection");
-      const saveBtn = document.getElementById("saveBtn");
       const repeatBtn = document.getElementById("repeatCycleBtn");
 
       if (isOrdered) {
@@ -888,17 +968,21 @@
         repeatBtn.classList.remove("hidden");
       } else {
         const cyclePrefix = cycle > 1
-          ? `CYCLE #${cycle} (${orderCount} PREV ORDER${orderCount > 1 ? "S" : ""}) • `
-          : "EXISTING PROSPECT • ";
+          ? `CYCLE #${cycle} (${orderCount} ORDER${orderCount !== 1 ? "S" : ""}) • `
+          : (orderCount > 0 ? `${orderCount} ORDER${orderCount !== 1 ? "S" : ""} • ` : "EXISTING PROSPECT • ");
         badge.textContent = `${cyclePrefix}${L.currentStatus.toUpperCase()}`;
-        badge.className = "pill " + (L.currentStatus === "Not interested" ? "pill-no" : "pill-exist");
+        badge.className = "pill " + (
+          (L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled")
+            ? "pill-no"
+            : (L.currentStatus === "No Response" ? "pill-noresp" : "pill-exist")
+        );
         repeatBtn.classList.add("hidden");
       }
 
       meta.innerHTML =
         `<strong>First Knock:</strong> ${L.firstKnockDateTime} (${L.firstAgentId} - ${L.firstAgentName})<br>` +
         `<strong>Last Updated:</strong> ${L.lastUpdatedDateTime} (${L.lastAgentId} - ${L.lastAgentName})` +
-        (orderCount > 0 ? `<br><strong style="color:var(--primary)">Completed Orders:</strong> ${orderCount} (Active Cycle: #${cycle})` : "") +
+        `<br><strong style="color:${orderCount > 0 ? 'var(--primary)' : 'var(--muted)'}">Active Orders:</strong> ${orderCount} (Active Cycle: #${cycle})` +
         (L.convertedDate ? `<br><strong style="color:var(--primary)">Latest Conversion:</strong> ${L.convertedDate} by ${L.convertedById} - ${L.convertedByName}` : "");
 
       document.getElementById("custName").value = L.customerName;
@@ -910,12 +994,7 @@
       document.getElementById("historyBox").textContent = L.historyLog;
       histSec.classList.remove("hidden");
 
-      if (isOrdered && currentAgent.role !== "Admin") {
-        saveBtn.disabled = true;
-        showMsg("saveMsg", "Order completed. Click '🔄 Start Repeat Order' on the left if this customer knocked again for a new order.", false);
-      } else {
-        saveBtn.disabled = false;
-      }
+      syncCancelOptionAndSaveLock();
     }
 
     async function lookupPhone(directPhone) {
@@ -958,6 +1037,8 @@
         document.getElementById("nextFollowup").value = "";
 
         if (!data.found) {
+          currentLeadOrderCount = 0;
+          currentLeadStatusBeforeEdit = "";
           configurePageSourceDropdown();
           const badge = document.getElementById("leadBadge");
           badge.textContent = resolvedId.startsWith("@")
@@ -974,7 +1055,7 @@
           document.getElementById("custChild").value = "";
           document.getElementById("leadStatus").value = "New enroll";
           document.getElementById("historySection").classList.add("hidden");
-          document.getElementById("saveBtn").disabled = false;
+          syncCancelOptionAndSaveLock();
         } else {
           applyLeadToWorkspace(data.lead);
         }
@@ -1049,6 +1130,17 @@
       const status = document.getElementById("leadStatus").value;
       const note = document.getElementById("leadNote").value.trim();
 
+      if (status === "Order Cancelled") {
+        if (currentLeadOrderCount <= 0) {
+          showMsg("saveMsg", "Cannot mark 'Order Cancelled': this customer has 0 active orders.", false);
+          return;
+        }
+        const okCancel = confirm(
+          `এই কাস্টমারের বর্তমানে ${currentLeadOrderCount}টি অর্ডার রয়েছে। Order Cancelled করলে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে এবং অর্ডার রিপোর্ট থেকে ১টি অর্ডার কমবে। নিশ্চিত করতে চান?`
+        );
+        if (!okCancel) return;
+      }
+
       const rawDate = document.getElementById("nextFollowup").value;
       let nextFollowupDate = "";
       if (rawDate) {
@@ -1086,17 +1178,14 @@
           document.getElementById("leadNote").value = "";
           await loadAllLeads();
 
-          if (status === "Ordered") {
-            const updatedLead = cachedLeads.find(item => (normalizeIdentifierClient(item.phone) || item.phone) === finalId);
-            if (updatedLead) {
-              updatedLead.historyLog = data.historyLog;
-              applyLeadToWorkspace(updatedLead);
-            } else if (currentAgent.role !== "Admin") {
-              btn.disabled = true;
-              document.getElementById("repeatCycleBtn").classList.remove("hidden");
-            }
+          const updatedLead = cachedLeads.find(item => (normalizeIdentifierClient(item.phone) || item.phone) === finalId);
+          if (updatedLead) {
+            updatedLead.historyLog = data.historyLog;
+            applyLeadToWorkspace(updatedLead);
           } else {
-            btn.disabled = false;
+            currentLeadOrderCount = Number(data.orderCount || 0);
+            currentLeadStatusBeforeEdit = status;
+            syncCancelOptionAndSaveLock();
           }
 
           showMsg("saveMsg", data.message, true);
@@ -1138,7 +1227,10 @@
       const clean = String(leadPage || "").trim().toLowerCase();
       if (!filterVal || filterVal === "ALL") return true;
       const f = String(filterVal).trim().toLowerCase();
-      if (f === "meena diaper") {
+      if (f === "nagar bazar" || f === "nagar bazar page") {
+        return clean === "nagar bazar" || clean === "nagar bazar page";
+      }
+      if (f === "meena diaper" || f === "meena diaper page") {
         return clean === "meena diaper" || clean === "meena diaper page";
       }
       return clean === f;
@@ -1150,8 +1242,10 @@
         "New enroll": 0,
         "Customer wants time": 0,
         "Will be knocked soon": 0,
+        "No Response": 0,
         "Not interested": 0,
-        "Ordered": 0
+        "Ordered": 0,
+        "Order Cancelled": 0
       };
 
       baseLeads.forEach(L => {
@@ -1202,8 +1296,9 @@
       tbody.innerHTML = filtered.slice(0, 150).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
-          (L.currentStatus === "Not interested" ? "pill-no" :
-          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
+          ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
+          (L.currentStatus === "No Response" ? "pill-noresp" :
+          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist")));
 
         const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
         const cycle = Number(L.currentCycle || 1);
@@ -1317,8 +1412,10 @@
         "New enroll": 0,
         "Customer wants time": 0,
         "Will be knocked soon": 0,
+        "No Response": 0,
         "Ordered": 0,
-        "Not interested": 0
+        "Not interested": 0,
+        "Order Cancelled": 0
       };
 
       const leadByPhone = {};
@@ -1339,38 +1436,63 @@
       });
 
       const auditedOrderPhones = {};
+      const lastOrderInfoByPhone = {};
+
       cachedAuditLogs.forEach(log => {
         const leadRec = leadByPhone[log.phone];
         const leadPage = leadRec ? leadRec.pageSource : "";
         if (!matchesPageFilter(leadPage, pageFilter)) return;
-        if (!isAll && log.agentId !== agentId) return;
 
         const tDate = parseDMYDate(log.timestamp);
-        if (!isDateInBounds(tDate, bounds)) return;
+        const inDateRange = isDateInBounds(tDate, bounds);
 
         if (isCycleReopenLog(log.note)) return;
 
-        touches++;
-        workedPhonesSet[log.phone] = true;
+        if ((isAll || log.agentId === agentId) && inDateRange) {
+          touches++;
+          workedPhonesSet[log.phone] = true;
+        }
 
         if (log.newStatus === "Ordered" && log.oldStatus !== "Ordered") {
-          auditedOrderPhones[log.phone] = true;
-          orders++;
-
-          const isOwnFirstLead = isAll || (leadRec && leadRec.firstAgentId === agentId);
+          const isOwnFirstForCloser = Boolean(leadRec && leadRec.firstAgentId === log.agentId);
           const isFirstCycleOrder = /^\[Cycle #1\b/i.test(String(log.note || "")) || !/^\[Cycle #/i.test(String(log.note || ""));
+          const countedAsOwn = isAll || (isOwnFirstForCloser && isFirstCycleOrder);
 
-          if (isOwnFirstLead && isFirstCycleOrder) {
-            ownLeadOrders++;
-          } else {
-            repeatOrOtherOrders++;
+          lastOrderInfoByPhone[log.phone] = {
+            closerId: log.agentId,
+            countedAsOwn: countedAsOwn
+          };
+
+          if ((isAll || log.agentId === agentId) && inDateRange) {
+            auditedOrderPhones[log.phone] = true;
+            orders++;
+
+            if (countedAsOwn) {
+              ownLeadOrders++;
+            } else {
+              repeatOrOtherOrders++;
+            }
+
+            const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
+            if (knockDate && tDate && knockDate.getTime() === tDate.getTime()) onDateOrders++;
+            else laterOrders++;
           }
+        } else if (log.newStatus === "Order Cancelled" || (log.oldStatus === "Ordered" && log.newStatus !== "Ordered")) {
+          const prevOrder = lastOrderInfoByPhone[log.phone];
+          const affectedAgentId = (prevOrder && prevOrder.closerId) || (leadRec && leadRec.convertedById) || log.agentId;
 
-          const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
-          if (knockDate && tDate && knockDate.getTime() === tDate.getTime()) onDateOrders++;
-          else laterOrders++;
-        } else if (log.oldStatus === "Ordered" && log.newStatus !== "Ordered") {
-          orders = Math.max(0, orders - 1);
+          if ((isAll || affectedAgentId === agentId) && inDateRange) {
+            orders = Math.max(0, orders - 1);
+            const wasOwn = prevOrder
+              ? prevOrder.countedAsOwn
+              : (isAll || Boolean(leadRec && leadRec.firstAgentId === affectedAgentId));
+
+            if (wasOwn && ownLeadOrders > 0) {
+              ownLeadOrders = Math.max(0, ownLeadOrders - 1);
+            } else if (repeatOrOtherOrders > 0) {
+              repeatOrOtherOrders = Math.max(0, repeatOrOtherOrders - 1);
+            }
+          }
         }
       });
 
@@ -1469,8 +1591,10 @@
       document.getElementById("dStNew").textContent = metrics.stCounts["New enroll"];
       document.getElementById("dStTime").textContent = metrics.stCounts["Customer wants time"];
       document.getElementById("dStSoon").textContent = metrics.stCounts["Will be knocked soon"];
+      document.getElementById("dStNoResp").textContent = metrics.stCounts["No Response"];
       document.getElementById("dStOrdered").textContent = metrics.stCounts["Ordered"];
-      document.getElementById("dStNo").textContent = metrics.stCounts["Not interested"];
+      document.getElementById("dStNo").textContent =
+        metrics.stCounts["Not interested"] + metrics.stCounts["Order Cancelled"];
 
       const adminTeamCard = document.getElementById("adminTeamCard");
       const agentLeadsCard = document.getElementById("agentLeadsCard");
@@ -1535,8 +1659,9 @@
       tbody.innerHTML = leadsList.slice(0, 150).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
-          (L.currentStatus === "Not interested" ? "pill-no" :
-          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist"));
+          ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
+          (L.currentStatus === "No Response" ? "pill-noresp" :
+          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist")));
 
         const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
         const cycle = Number(L.currentCycle || 1);
