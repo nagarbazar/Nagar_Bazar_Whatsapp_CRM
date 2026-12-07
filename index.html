@@ -135,13 +135,16 @@
     .kpi-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
     }
+    .kpi-strip.kpi-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
     .kpi-box {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .kpi-box .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; display: block; }
     .kpi-box .sub-lbl { font-size: 0.71rem; color: #64748b; display: block; margin-top: 3px; }
-    .kpi-box .num { font-size: 1.45rem; font-weight: 700; color: var(--text); text-align: right; }
+    .kpi-box .num { font-size: 1.42rem; font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
 
     .status-grid {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 18px;
@@ -197,14 +200,14 @@
       .status-grid { grid-template-columns: repeat(4, 1fr); }
     }
     @media (max-width: 1080px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi-strip, .kpi-strip.kpi-3 { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 980px) {
       .workspace-grid { grid-template-columns: 1fr; }
       .page-shell { padding: 14px 16px 24px; }
     }
     @media (max-width: 640px) {
-      .kpi-strip, .status-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-strip, .kpi-strip.kpi-3, .status-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-2, .grid-3, .dash-table-filters { grid-template-columns: 1fr; }
       .search-row { flex-direction: column; }
     }
@@ -322,18 +325,18 @@
           <span style="font-size:0.74rem; color:var(--muted);">📊 Dashboard</span>
         </div>
         <span id="adminBadge" class="tag-admin hidden">ADMIN ACCESS</span>
-        <span id="teamLeadBadge" class="tag-lead hidden">TEAM LEAD</span>
+        <span id="teamLeadBadge" class="tag-lead hidden">TEAM LEAD (ALL VIEW)</span>
         <span id="pageBadge" class="tag-page hidden"></span>
         <button class="btn-sec" style="padding:7px 14px; font-size:0.82rem;" onclick="doLogout()">Sign Out</button>
       </div>
     </div>
 
     <!-- LIVE METRICS STRIP -->
-    <div class="kpi-strip">
+    <div id="topKpiStrip" class="kpi-strip">
       <div class="kpi-box"><span class="lbl">Today's Knocks</span><span class="num" id="statTodayKnocks">-</span></div>
       <div class="kpi-box"><span class="lbl">Today's Orders</span><span class="num" id="statTodayOrders" style="color:var(--primary)">-</span></div>
       <div class="kpi-box"><span class="lbl">Pending Follow-Ups</span><span class="num" id="statPending" style="color:var(--warn)">-</span></div>
-      <div class="kpi-box"><span class="lbl">Total Database Leads</span><span class="num" id="statTotal">-</span></div>
+      <div id="totalDbKpiBox" class="kpi-box"><span class="lbl">Total Database Leads</span><span class="num" id="statTotal">-</span></div>
     </div>
 
     <!-- NAVIGATION TABS -->
@@ -483,7 +486,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
-            <h2 style="margin:0;">All WhatsApp Leads — Nagar Bazar & Meena Diaper</h2>
+            <h2 id="directoryTitle" style="margin:0;">WhatsApp Leads Directory</h2>
             <p class="sub" style="margin:4px 0 0;">Filter by agent, last updated date, page, or status. Click any row to open and update.</p>
           </div>
           <div style="display:flex; gap:8px;">
@@ -504,20 +507,13 @@
             <option value="Ordered">Ordered (0)</option>
             <option value="Order Cancelled">Order Cancelled (0)</option>
           </select>
-          <select id="filterPage" onchange="renderLeadsTable()">
-            <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Other Page)</option>
-            <option value="Nagar Bazar">Nagar Bazar</option>
-            <option value="Meena Diaper">Meena Diaper</option>
-            <option value="Other Page">Other Page</option>
-          </select>
+          <select id="filterPage" onchange="renderLeadsTable()"></select>
         </div>
 
         <div class="dir-filters-row2">
           <div>
             <label>Filter by Agent</label>
-            <select id="filterAgent" onchange="renderLeadsTable()">
-              <option value="ALL">All Agents</option>
-            </select>
+            <select id="filterAgent" onchange="renderLeadsTable()"></select>
           </div>
           <div>
             <label>Last Updated Date / Follow-Up</label>
@@ -604,12 +600,7 @@
 
           <div>
             <label>Page Filter</label>
-            <select id="dashPageFilter" onchange="renderAgentDashboard()">
-              <option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Other Page)</option>
-              <option value="Nagar Bazar">Nagar Bazar</option>
-              <option value="Meena Diaper">Meena Diaper</option>
-              <option value="Other Page">Other Page</option>
-            </select>
+            <select id="dashPageFilter" onchange="renderAgentDashboard()"></select>
           </div>
         </div>
       </div>
@@ -646,7 +637,7 @@
         </div>
         <div class="kpi-box">
           <div><span class="lbl">Order Conversion Timing</span><span class="sub-lbl">Same-day vs Follow-up</span></div>
-          <span class="num" id="dStatTiming" style="font-size:1.05rem;">0 same / 0 later</span>
+          <span class="num" id="dStatTiming" style="font-size:1rem;">0 same / 0 later</span>
         </div>
         <div class="kpi-box">
           <div><span class="lbl">Total Audit Touches</span><span class="sub-lbl">Saved updates only</span></div>
@@ -686,7 +677,7 @@
         </div>
       </div>
 
-      <!-- TEAM COMPARISON TABLE (SHOWN WHEN VIEWING ALL AGENTS) -->
+      <!-- TEAM COMPARISON TABLE (SHOWN ONLY FOR ADMIN OR BLANK-PAGE TEAM LEAD) -->
       <div id="adminTeamCard" class="card hidden">
         <div style="margin-bottom:12px;">
           <h2 style="margin:0;">Agent-Wise Performance Breakdown</h2>
@@ -712,7 +703,7 @@
         </div>
       </div>
 
-      <!-- LEADS & ACTIVITY TABLE (ALWAYS AVAILABLE FOR BOTH TEAM & INDIVIDUAL VIEW WITH STATUS + SEARCH FILTER) -->
+      <!-- LEADS & ACTIVITY TABLE -->
       <div id="agentLeadsCard" class="card">
         <div style="margin-bottom:12px;">
           <h2 id="agentLeadsTitle" style="margin:0;">Leads & Activity</h2>
@@ -914,8 +905,9 @@
       }
     }
 
-    function hasSupervisorDashboardAccess() {
-      return currentAgent && (currentAgent.role === "Admin" || !currentAgent.workedOn);
+    // Blank Worked On (Team Lead) or Admin gets All View; assigned agents get only their own page
+    function hasFullViewAccess() {
+      return Boolean(currentAgent && (currentAgent.role === "Admin" || !String(currentAgent.workedOn || "").trim()));
     }
 
     function canonicalPageOption(rawPage) {
@@ -928,23 +920,51 @@
 
     function configurePageSourceDropdown(existingLeadPage) {
       const sel = document.getElementById("pageSource");
-      sel.innerHTML =
-        `<option value="Nagar Bazar">Nagar Bazar</option>` +
-        `<option value="Meena Diaper">Meena Diaper</option>` +
-        `<option value="Other Page">Other Page</option>`;
-
+      const canAll = hasFullViewAccess();
+      const assigned = canonicalPageOption(currentAgent && currentAgent.workedOn);
       const mappedExisting = existingLeadPage !== undefined ? canonicalPageOption(existingLeadPage) : "";
-      if (mappedExisting) {
-        sel.value = mappedExisting;
-        return;
+
+      if (canAll) {
+        sel.innerHTML =
+          `<option value="Nagar Bazar">Nagar Bazar</option>` +
+          `<option value="Meena Diaper">Meena Diaper</option>` +
+          `<option value="Other Page">Other Page</option>`;
+        sel.value = mappedExisting || "Nagar Bazar";
+      } else {
+        const primaryPage = assigned || "Nagar Bazar";
+        let html = `<option value="${primaryPage}">${primaryPage}</option>` +
+                   `<option value="Other Page">Other Page</option>`;
+        if (mappedExisting && mappedExisting !== primaryPage && mappedExisting !== "Other Page") {
+          html += `<option value="${mappedExisting}">${mappedExisting} (Existing Record)</option>`;
+        }
+        sel.innerHTML = html;
+        sel.value = mappedExisting || primaryPage;
+      }
+    }
+
+    function configureFilterPageDropdowns() {
+      const canAll = hasFullViewAccess();
+      const assigned = canonicalPageOption(currentAgent && currentAgent.workedOn);
+      const dirSel = document.getElementById("filterPage");
+      const dashSel = document.getElementById("dashPageFilter");
+
+      let optionsHtml = "";
+      if (canAll) {
+        optionsHtml =
+          `<option value="ALL">All Pages (Nagar Bazar + Meena Diaper + Other Page)</option>` +
+          `<option value="Nagar Bazar">Nagar Bazar</option>` +
+          `<option value="Meena Diaper">Meena Diaper</option>` +
+          `<option value="Other Page">Other Page</option>`;
+      } else {
+        const p = assigned || "Nagar Bazar";
+        optionsHtml =
+          `<option value="ALL">All Accessible (${p} + My Other Page)</option>` +
+          `<option value="${p}">${p}</option>` +
+          `<option value="Other Page">Other Page (My Entries)</option>`;
       }
 
-      const mappedAssigned = canonicalPageOption(currentAgent && currentAgent.workedOn);
-      if (mappedAssigned) {
-        sel.value = mappedAssigned;
-      } else {
-        sel.value = "Nagar Bazar";
-      }
+      dirSel.innerHTML = optionsHtml;
+      dashSel.innerHTML = optionsHtml;
     }
 
     function updateNoteRequirementUI(isCancelSelected) {
@@ -1015,21 +1035,33 @@
       document.getElementById("agentDisplay").textContent = `${currentAgent.id} • ${currentAgent.name} (${currentAgent.shift})`;
 
       const isAdmin = currentAgent.role === "Admin";
-      const isTeamLead = !isAdmin && !currentAgent.workedOn;
+      const canAll = hasFullViewAccess();
+      const isTeamLead = !isAdmin && canAll;
 
       document.getElementById("adminBadge").classList.toggle("hidden", !isAdmin);
       document.getElementById("teamLeadBadge").classList.toggle("hidden", !isTeamLead);
 
       const pageBadge = document.getElementById("pageBadge");
-      if (!isAdmin && currentAgent.workedOn) {
+      if (!canAll && currentAgent.workedOn) {
         pageBadge.textContent = currentAgent.workedOn;
         pageBadge.classList.remove("hidden");
       } else {
         pageBadge.classList.add("hidden");
       }
 
-      document.getElementById("adminAgentSelectWrap").classList.toggle("hidden", !hasSupervisorDashboardAccess());
+      // Hide Total Database Leads box from restricted page-specific agents
+      const topStrip = document.getElementById("topKpiStrip");
+      const totalDbBox = document.getElementById("totalDbKpiBox");
+      totalDbBox.classList.toggle("hidden", !canAll);
+      topStrip.classList.toggle("kpi-3", !canAll);
+
+      document.getElementById("directoryTitle").textContent = canAll
+        ? "All WhatsApp Leads — Nagar Bazar & Meena Diaper"
+        : `WhatsApp Leads Directory — ${currentAgent.workedOn}`;
+
+      document.getElementById("adminAgentSelectWrap").classList.toggle("hidden", !canAll);
       configurePageSourceDropdown();
+      configureFilterPageDropdowns();
       loadAllLeads();
     }
 
@@ -1087,7 +1119,6 @@
       if (isOrdered) {
         badge.textContent = `ORDERED (${orderCount} ${orderCount > 1 ? "ORDERS" : "ORDER"}) • FINAL STATE`;
         badge.className = "pill pill-ordered";
-        repeatBtn.classList.remove("hidden");
       } else {
         const cyclePrefix = cycle > 1
           ? `CYCLE #${cycle} (${orderCount} ORDER${orderCount !== 1 ? "S" : ""}) • `
@@ -1098,6 +1129,12 @@
             ? "pill-no"
             : (L.currentStatus === "No Response" ? "pill-noresp" : "pill-exist")
         );
+      }
+
+      // Show Start Repeat Order button whenever customer has at least 1 active completed order
+      if (isOrdered || orderCount >= 1) {
+        repeatBtn.classList.remove("hidden");
+      } else {
         repeatBtn.classList.add("hidden");
       }
 
@@ -1329,8 +1366,13 @@
     }
 
     async function loadAllLeads() {
+      if (!currentAgent) return;
       try {
-        const data = await callApi({ action: "getLeads" });
+        const data = await callApi({
+          action: "getLeads",
+          agentId: currentAgent.id,
+          agentEmail: currentAgent.email
+        });
         if (data.success) {
           cachedLeads = data.leads || [];
           cachedAuditLogs = data.auditLogs || [];
@@ -1339,12 +1381,17 @@
           document.getElementById("statTodayKnocks").textContent = data.stats.todayKnocks;
           document.getElementById("statTodayOrders").textContent = data.stats.todayOrders;
           document.getElementById("statPending").textContent = data.stats.pendingFollowups;
-          document.getElementById("statTotal").textContent = data.stats.totalLeads;
+          if (data.stats.totalLeads !== null && data.stats.totalLeads !== undefined) {
+            document.getElementById("statTotal").textContent = data.stats.totalLeads;
+          }
 
           populateDirectoryAgentSelector();
           populateAdminAgentSelector();
           renderLeadsTable();
           renderAgentDashboard();
+        } else if (data.message) {
+          alert(data.message);
+          doLogout();
         }
       } catch (e) {
         console.error(e);
@@ -1370,8 +1417,18 @@
     function populateDirectoryAgentSelector() {
       const sel = document.getElementById("filterAgent");
       const currentVal = sel.value || "ALL";
-      const sortedAgents = [...cachedAgents].sort((a, b) => a.id.localeCompare(b.id));
+      const canAll = hasFullViewAccess();
 
+      if (!canAll) {
+        // Restricted agent sees ONLY their own name in the agent filter dropdown
+        sel.innerHTML =
+          `<option value="ALL">All ${currentAgent.workedOn} Leads</option>` +
+          `<option value="${currentAgent.id}">My Leads Only (${currentAgent.id} • ${currentAgent.name})</option>`;
+        sel.value = (currentVal === currentAgent.id) ? currentAgent.id : "ALL";
+        return;
+      }
+
+      const sortedAgents = [...cachedAgents].sort((a, b) => a.id.localeCompare(b.id));
       let html = `<option value="ALL">All Agents</option>`;
       if (currentAgent && currentAgent.id && currentAgent.id !== "ADMIN") {
         html += `<option value="${currentAgent.id}">My Leads (${currentAgent.id} • ${currentAgent.name})</option>`;
@@ -1567,7 +1624,7 @@
     }
 
     function populateAdminAgentSelector() {
-      if (!hasSupervisorDashboardAccess()) return;
+      if (!hasFullViewAccess()) return;
       const sel = document.getElementById("dashAgentSelect");
       const currentVal = sel.value || "ALL";
 
@@ -1675,8 +1732,12 @@
 
       const auditedOrderPhones = {};
       const lastOrderInfoByPhone = {};
+      const phoneOrderSequence = {};
 
       cachedAuditLogs.forEach(log => {
+        const noteStr = String(log.note || "").trim();
+        if (isCycleReopenLog(noteStr)) return;
+
         const leadRec = leadByPhone[log.phone];
         const leadPage = leadRec ? leadRec.pageSource : "";
         if (!matchesPageFilter(leadPage, pageFilter)) return;
@@ -1684,17 +1745,21 @@
         const tDate = parseDMYDate(log.timestamp);
         const inDateRange = isDateInBounds(tDate, bounds);
 
-        if (isCycleReopenLog(log.note)) return;
-
         if ((isAll || log.agentId === agentId) && inDateRange) {
           touches++;
           workedPhonesSet[log.phone] = true;
         }
 
         if (log.newStatus === "Ordered" && log.oldStatus !== "Ordered") {
+          phoneOrderSequence[log.phone] = (phoneOrderSequence[log.phone] || 0) + 1;
+          const seqNum = phoneOrderSequence[log.phone];
+
+          const cycleMatch = noteStr.match(/\[Cycle #(\d+)/i);
+          const cycleNum = cycleMatch ? Number(cycleMatch[1]) : seqNum;
+
           const isOwnFirstForCloser = Boolean(leadRec && leadRec.firstAgentId === log.agentId);
-          const isFirstCycleOrder = /^\[Cycle #1\b/i.test(String(log.note || "")) || !/^\[Cycle #/i.test(String(log.note || ""));
-          const countedAsOwn = isAll || (isOwnFirstForCloser && isFirstCycleOrder);
+          const isFirstEverOrder = (seqNum === 1 && cycleNum === 1);
+          const countedAsOwn = isAll || (isOwnFirstForCloser && isFirstEverOrder);
 
           lastOrderInfoByPhone[log.phone] = {
             closerId: log.agentId,
@@ -1716,6 +1781,10 @@
             else laterOrders++;
           }
         } else if (log.newStatus === "Order Cancelled" || (log.oldStatus === "Ordered" && log.newStatus !== "Ordered")) {
+          if (phoneOrderSequence[log.phone] > 0) {
+            phoneOrderSequence[log.phone] -= 1;
+          }
+
           const prevOrder = lastOrderInfoByPhone[log.phone];
           const affectedAgentId = (prevOrder && prevOrder.closerId) || (leadRec && leadRec.convertedById) || log.agentId;
 
@@ -1744,7 +1813,8 @@
           if (isDateInBounds(convDate, bounds)) {
             orders++;
             workedPhonesSet[L.phone] = true;
-            if (isAll || L.firstAgentId === agentId) ownLeadOrders++;
+            const isRepeatLead = Number(L.currentCycle || 1) > 1 || Number(L.orderCount || 1) > 1;
+            if (isAll || (L.firstAgentId === agentId && !isRepeatLead)) ownLeadOrders++;
             else repeatOrOtherOrders++;
 
             const knockDate = parseDMYDate(L.firstKnockDateTime);
@@ -1754,16 +1824,21 @@
         }
       });
 
+      // Current Status Breakdown & Pending Follow-Ups strictly reflect current owner (lastAgentId || firstAgentId)
       const relatedLeads = [];
       cachedLeads.forEach(L => {
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
         const lastDate = parseDMYDate(L.lastUpdatedDateTime);
-        const ownerId = L.lastAgentId || L.firstAgentId;
-        const matchOwnerAgent = isAll || ownerId === agentId;
+        const currentOwnerId = L.lastAgentId || L.firstAgentId;
+        const matchCurrentOwner = isAll || currentOwnerId === agentId;
 
-        if (workedPhonesSet[L.phone] || (matchOwnerAgent && isDateInBounds(lastDate, bounds))) {
-          if (Object.prototype.hasOwnProperty.call(stCounts, L.currentStatus)) stCounts[L.currentStatus]++;
-          if (L.currentStatus === "Customer wants time" || L.currentStatus === "Will be knocked soon") pending++;
+        if (matchCurrentOwner && isDateInBounds(lastDate, bounds)) {
+          if (Object.prototype.hasOwnProperty.call(stCounts, L.currentStatus)) {
+            stCounts[L.currentStatus]++;
+          }
+          if (L.currentStatus === "Customer wants time" || L.currentStatus === "Will be knocked soon") {
+            pending++;
+          }
           relatedLeads.push(L);
         }
       });
@@ -1813,7 +1888,7 @@
 
     function renderAgentDashboard() {
       if (!currentAgent) return;
-      const canSeeAll = hasSupervisorDashboardAccess();
+      const canSeeAll = hasFullViewAccess();
       const targetAgentId = canSeeAll
         ? (document.getElementById("dashAgentSelect").value || "ALL")
         : currentAgent.id;
@@ -1839,7 +1914,7 @@
       document.getElementById("dStatKnocks").textContent = metrics.knocks;
       document.getElementById("dStatWorked").textContent = metrics.workedLeads;
       document.getElementById("dStatOrders").textContent = metrics.orders;
-      document.getElementById("dStatOrderSplit").textContent = `${metrics.ownLeadOrders} own • ${metrics.repeatOrOtherOrders} repeat/other`;
+      document.getElementById("dStatOrderSplit").textContent = `${metrics.ownLeadOrders} own • ${metrics.repeatOrOtherOrders} rep`;
       document.getElementById("dStatPending").textContent = metrics.pending;
 
       document.getElementById("dStatNewConv").textContent = metrics.newLeadConvRate;
