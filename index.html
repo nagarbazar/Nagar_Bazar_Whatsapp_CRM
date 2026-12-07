@@ -87,33 +87,33 @@
     .btn-copy-uname:hover { background: #0369a1; }
 
     .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
       background: var(--card); border: 1px solid var(--border);
       padding: 14px 22px; border-radius: 14px; margin-bottom: 18px;
     }
-    .brand-title { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.06rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
     .agent-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; }
     .agent-trigger {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
-      padding: 6px 12px; border-radius: 9px; cursor: pointer; transition: 0.15s;
+      padding: 6px 13px; border-radius: 9px; cursor: pointer; transition: 0.15s;
     }
     .agent-trigger:hover { background: rgba(16,185,129,0.2); border-color: var(--primary); }
-    .agent-trigger strong { color: var(--primary); font-size: 0.92rem; }
+    .agent-trigger strong { color: var(--primary); font-size: 0.9rem; }
     .tag-page {
       display: inline-block; background: rgba(56,189,248,0.14); color: var(--accent);
-      border: 1px solid rgba(56,189,248,0.3); padding: 4px 11px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 600;
+      border: 1px solid rgba(56,189,248,0.3); padding: 5px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600;
     }
     .tag-lead {
       display: inline-block; background: rgba(16,185,129,0.14); color: var(--primary);
-      border: 1px solid rgba(16,185,129,0.35); padding: 4px 11px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.03em;
+      border: 1px solid rgba(16,185,129,0.35); padding: 5px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em;
     }
     .tag-admin {
       display: inline-block; background: rgba(245,158,11,0.16); color: var(--warn);
-      border: 1px solid rgba(245,158,11,0.35); padding: 4px 11px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.03em;
+      border: 1px solid rgba(245,158,11,0.35); padding: 5px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em;
     }
     .tag-uname {
       display: inline-block; background: rgba(56,189,248,0.14); color: var(--accent);
@@ -144,13 +144,23 @@
     .kpi-box .num { font-size: 1.45rem; font-weight: 700; color: var(--text); text-align: right; }
 
     .status-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 18px;
     }
     .status-mini {
       background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 4px;
+      cursor: pointer; transition: 0.15s;
     }
-    .status-mini .s-lbl { font-size: 0.73rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .status-mini:hover {
+      border-color: var(--accent);
+      background: #131e36;
+    }
+    .status-mini.active-st {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      background: #132536;
+    }
+    .status-mini .s-lbl { font-size: 0.71rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
     .status-mini .s-val { font-size: 1.3rem; font-weight: 700; color: var(--text); }
 
     .nav-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
@@ -169,14 +179,25 @@
     .search-row { display: flex; gap: 8px; }
     .search-row input { margin-bottom: 0; font-size: 1rem; letter-spacing: 0.02em; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+    .dir-filters-row2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; align-items: end;
+    }
+    .dir-filters-row2 input, .dir-filters-row2 select { margin-bottom: 0; }
     .dash-controls {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;
     }
     .dash-controls input, .dash-controls select { margin-bottom: 0; }
+    .dash-table-filters {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .dash-table-filters input, .dash-table-filters select { margin-bottom: 0; }
 
-    @media (max-width: 1180px) {
-      .kpi-strip, .status-grid { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 1240px) {
+      .status-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 1080px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 980px) {
       .workspace-grid { grid-template-columns: 1fr; }
@@ -184,7 +205,7 @@
     }
     @media (max-width: 640px) {
       .kpi-strip, .status-grid { grid-template-columns: repeat(2, 1fr); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .dash-table-filters { grid-template-columns: 1fr; }
       .search-row { flex-direction: column; }
     }
 
@@ -231,9 +252,19 @@
       max-height: 68vh;
       border: 1px solid var(--border);
       border-radius: 10px;
+      background: var(--card);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
     th {
       color: var(--muted);
       font-weight: 600;
@@ -247,7 +278,11 @@
       top: 0;
       z-index: 10;
       background: var(--surface);
-      box-shadow: inset 0 -1px 0 var(--border), 0 2px 6px rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
     }
     tr.lead-row { cursor: pointer; transition: 0.12s; }
     tr.lead-row:hover { background: rgba(56,189,248,0.08); }
@@ -427,7 +462,7 @@
             </div>
           </div>
 
-          <label>Conversation Note (Optional)</label>
+          <label id="leadNoteLabel">Conversation Note (Optional)</label>
           <textarea id="leadNote" rows="3" placeholder="Add product inquiry, size/quantity preference, or cancellation reason..."></textarea>
           <div class="chips">
             <span class="chip" onclick="addQuickNote('Price & package details shared')">+ Price shared</span>
@@ -446,12 +481,15 @@
     <!-- VIEW 2: FULL-PAGE LEADS DIRECTORY -->
     <div id="viewAll" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <div>
             <h2 style="margin:0;">All WhatsApp Leads — Nagar Bazar & Meena Diaper</h2>
-            <p class="sub" style="margin:4px 0 0;">Click any row to open the customer profile and log a follow-up update.</p>
+            <p class="sub" style="margin:4px 0 0;">Filter by agent, last updated date, page, or status. Click any row to open and update.</p>
           </div>
-          <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="loadAllLeads()">Refresh List</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="resetDirectoryFilters()">Reset Filters</button>
+            <button type="button" class="btn-sec" style="padding:8px 14px; font-size:0.84rem;" onclick="loadAllLeads()">Refresh List</button>
+          </div>
         </div>
 
         <div class="grid-3">
@@ -472,6 +510,35 @@
             <option value="Meena Diaper">Meena Diaper</option>
             <option value="Other Page">Other Page</option>
           </select>
+        </div>
+
+        <div class="dir-filters-row2">
+          <div>
+            <label>Filter by Agent</label>
+            <select id="filterAgent" onchange="renderLeadsTable()">
+              <option value="ALL">All Agents</option>
+            </select>
+          </div>
+          <div>
+            <label>Last Updated Date / Follow-Up</label>
+            <select id="filterDatePreset" onchange="handleDirDatePreset()">
+              <option value="ALL">All Time</option>
+              <option value="TODAY">Updated Today</option>
+              <option value="YESTERDAY">Updated Yesterday</option>
+              <option value="LAST7">Updated Last 7 Days</option>
+              <option value="MONTH">Updated This Month</option>
+              <option value="CUSTOM">Custom Date Range</option>
+              <option value="DUE_FOLLOWUP">Follow-Up Due Today / Overdue</option>
+            </select>
+          </div>
+          <div id="dirFromWrap" class="hidden">
+            <label>From Date (Last Updated)</label>
+            <input type="date" id="filterFromDate" onchange="renderLeadsTable()" />
+          </div>
+          <div id="dirToWrap" class="hidden">
+            <label>To Date (Last Updated)</label>
+            <input type="date" id="filterToDate" onchange="renderLeadsTable()" />
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -587,17 +654,39 @@
         </div>
       </div>
 
-      <!-- LIFESPAN STATUS BREAKDOWN -->
+      <!-- 7 SEPARATE CLICKABLE LIFESPAN STATUS CARDS -->
       <div class="status-grid">
-        <div class="status-mini"><span class="s-lbl">New Enroll</span><span class="s-val" id="dStNew" style="color:var(--accent)">0</span></div>
-        <div class="status-mini"><span class="s-lbl">Wants Time</span><span class="s-val" id="dStTime" style="color:var(--warn)">0</span></div>
-        <div class="status-mini"><span class="s-lbl">Knocked Soon</span><span class="s-val" id="dStSoon">0</span></div>
-        <div class="status-mini"><span class="s-lbl">No Response</span><span class="s-val" id="dStNoResp" style="color:#cbd5e1">0</span></div>
-        <div class="status-mini"><span class="s-lbl">Ordered</span><span class="s-val" id="dStOrdered" style="color:var(--primary)">0</span></div>
-        <div class="status-mini"><span class="s-lbl">Not Interested / Cancel</span><span class="s-val" id="dStNo" style="color:var(--danger)">0</span></div>
+        <div class="status-mini" id="stCardNew" onclick="toggleDashStatusCard('New enroll')" title="Click to filter table by New enroll">
+          <span class="s-lbl">New Enroll</span>
+          <span class="s-val" id="dStNew" style="color:var(--accent)">0</span>
+        </div>
+        <div class="status-mini" id="stCardTime" onclick="toggleDashStatusCard('Customer wants time')" title="Click to filter table by Customer wants time">
+          <span class="s-lbl">Wants Time</span>
+          <span class="s-val" id="dStTime" style="color:var(--warn)">0</span>
+        </div>
+        <div class="status-mini" id="stCardSoon" onclick="toggleDashStatusCard('Will be knocked soon')" title="Click to filter table by Will be knocked soon">
+          <span class="s-lbl">Knocked Soon</span>
+          <span class="s-val" id="dStSoon">0</span>
+        </div>
+        <div class="status-mini" id="stCardNoResp" onclick="toggleDashStatusCard('No Response')" title="Click to filter table by No Response">
+          <span class="s-lbl">No Response</span>
+          <span class="s-val" id="dStNoResp" style="color:#cbd5e1">0</span>
+        </div>
+        <div class="status-mini" id="stCardOrdered" onclick="toggleDashStatusCard('Ordered')" title="Click to filter table by Ordered">
+          <span class="s-lbl">Ordered</span>
+          <span class="s-val" id="dStOrdered" style="color:var(--primary)">0</span>
+        </div>
+        <div class="status-mini" id="stCardNotInt" onclick="toggleDashStatusCard('Not interested')" title="Click to filter table by Not interested">
+          <span class="s-lbl">Not Interested</span>
+          <span class="s-val" id="dStNotInt" style="color:var(--danger)">0</span>
+        </div>
+        <div class="status-mini" id="stCardCancelled" onclick="toggleDashStatusCard('Order Cancelled')" title="Click to filter table by Order Cancelled">
+          <span class="s-lbl">Order Cancelled</span>
+          <span class="s-val" id="dStCancelled" style="color:#fb7185">0</span>
+        </div>
       </div>
 
-      <!-- TEAM COMPARISON TABLE -->
+      <!-- TEAM COMPARISON TABLE (SHOWN WHEN VIEWING ALL AGENTS) -->
       <div id="adminTeamCard" class="card hidden">
         <div style="margin-bottom:12px;">
           <h2 style="margin:0;">Agent-Wise Performance Breakdown</h2>
@@ -623,12 +712,27 @@
         </div>
       </div>
 
-      <!-- INDIVIDUAL AGENT LEADS TABLE -->
+      <!-- LEADS & ACTIVITY TABLE (ALWAYS AVAILABLE FOR BOTH TEAM & INDIVIDUAL VIEW WITH STATUS + SEARCH FILTER) -->
       <div id="agentLeadsCard" class="card">
         <div style="margin-bottom:12px;">
-          <h2 id="agentLeadsTitle" style="margin:0;">Agent Leads & Activity</h2>
-          <p class="sub" style="margin:4px 0 0;">Click any lead row to open and update the customer record.</p>
+          <h2 id="agentLeadsTitle" style="margin:0;">Leads & Activity</h2>
+          <p class="sub" style="margin:4px 0 0;">Filter leads by status or search below. Click any row to open and update the customer record.</p>
         </div>
+
+        <div class="dash-table-filters">
+          <input type="text" id="dashLeadSearch" placeholder="Search by phone number, @username, or customer name..." oninput="filterDashboardLeadsTable()" />
+          <select id="dashStatusFilter" onchange="filterDashboardLeadsTable()">
+            <option value="">All Lead Statuses (0)</option>
+            <option value="New enroll">New enroll (0)</option>
+            <option value="Customer wants time">Customer wants time (0)</option>
+            <option value="Will be knocked soon">Will be knocked soon (0)</option>
+            <option value="No Response">No Response (0)</option>
+            <option value="Ordered">Ordered (0)</option>
+            <option value="Not interested">Not interested (0)</option>
+            <option value="Order Cancelled">Order Cancelled (0)</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -656,6 +760,7 @@
     let cachedLeads = [];
     let cachedAuditLogs = [];
     let cachedAgents = [];
+    let currentDashRelatedLeads = [];
     let currentLeadOrderCount = 0;
     let currentLeadStatusBeforeEdit = "";
 
@@ -817,7 +922,7 @@
       const low = String(rawPage || "").trim().toLowerCase();
       if (low === "nagar bazar" || low === "nagar bazar page") return "Nagar Bazar";
       if (low === "meena diaper" || low === "meena diaper page") return "Meena Diaper";
-      if (low === "other page") return "Other Page";
+      if (low === "other page" || low === "other") return "Other Page";
       return "";
     }
 
@@ -842,6 +947,20 @@
       }
     }
 
+    function updateNoteRequirementUI(isCancelSelected) {
+      const lbl = document.getElementById("leadNoteLabel");
+      const box = document.getElementById("leadNote");
+      if (isCancelSelected) {
+        lbl.innerHTML = `Conversation Note — Cancellation Reason <span class="req">* (REQUIRED)</span>`;
+        box.placeholder = "Mandatory: Write why the customer cancelled this order...";
+        box.style.borderColor = "var(--danger)";
+      } else {
+        lbl.textContent = "Conversation Note (Optional)";
+        box.placeholder = "Add product inquiry, size/quantity preference, or follow-up context...";
+        box.style.borderColor = "";
+      }
+    }
+
     function syncCancelOptionAndSaveLock() {
       const statusSel = document.getElementById("leadStatus");
       const cancelOpt = document.getElementById("optOrderCancelled");
@@ -857,6 +976,8 @@
           statusSel.value = "New enroll";
         }
       }
+
+      updateNoteRequirementUI(statusSel.value === "Order Cancelled");
 
       if (statusSel.value === "Order Cancelled" && currentLeadOrderCount <= 0) {
         saveBtn.disabled = true;
@@ -941,6 +1062,7 @@
       document.getElementById("timelineCard").classList.add("hidden");
       document.getElementById("repeatCycleBtn").classList.add("hidden");
       document.getElementById("formPlaceholder").classList.remove("hidden");
+      updateNoteRequirementUI(false);
       clearMsg("lookupMsg");
       clearMsg("saveMsg");
       document.getElementById("phoneInput").focus();
@@ -1135,8 +1257,13 @@
           showMsg("saveMsg", "Cannot mark 'Order Cancelled': this customer has 0 active orders.", false);
           return;
         }
+        if (!note) {
+          showMsg("saveMsg", "Order Cancelled করার জন্য Conversation Note-এ ক্যানসেলের কারণ লেখা বাধ্যতামূলক।", false);
+          document.getElementById("leadNote").focus();
+          return;
+        }
         const okCancel = confirm(
-          `এই কাস্টমারের বর্তমানে ${currentLeadOrderCount}টি অর্ডার রয়েছে। Order Cancelled করলে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে এবং অর্ডার রিপোর্ট থেকে ১টি অর্ডার কমবে। নিশ্চিত করতে চান?`
+          `এই কাস্টমারের বর্তমানে ${currentLeadOrderCount}টি অর্ডার রয়েছে। Order Cancelled করলে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে এবং অর্ডার রিপোর্ট থেকে ১টি অর্ডার কমবে। নিশ্চিত করতে চান?`
         );
         if (!okCancel) return;
       }
@@ -1214,6 +1341,7 @@
           document.getElementById("statPending").textContent = data.stats.pendingFollowups;
           document.getElementById("statTotal").textContent = data.stats.totalLeads;
 
+          populateDirectoryAgentSelector();
           populateAdminAgentSelector();
           renderLeadsTable();
           renderAgentDashboard();
@@ -1233,7 +1361,83 @@
       if (f === "meena diaper" || f === "meena diaper page") {
         return clean === "meena diaper" || clean === "meena diaper page";
       }
+      if (f === "other page" || f === "other") {
+        return clean === "other page" || clean === "other";
+      }
       return clean === f;
+    }
+
+    function populateDirectoryAgentSelector() {
+      const sel = document.getElementById("filterAgent");
+      const currentVal = sel.value || "ALL";
+      const sortedAgents = [...cachedAgents].sort((a, b) => a.id.localeCompare(b.id));
+
+      let html = `<option value="ALL">All Agents</option>`;
+      if (currentAgent && currentAgent.id && currentAgent.id !== "ADMIN") {
+        html += `<option value="${currentAgent.id}">My Leads (${currentAgent.id} • ${currentAgent.name})</option>`;
+      }
+      sortedAgents.forEach(a => {
+        if (currentAgent && a.id === currentAgent.id) return;
+        const pageTag = a.workedOn ? ` (${a.workedOn})` : " (Team Lead)";
+        html += `<option value="${a.id}">${a.id} • ${a.name}${pageTag}</option>`;
+      });
+
+      sel.innerHTML = html;
+      if (Array.from(sel.options).some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function handleDirDatePreset() {
+      const preset = document.getElementById("filterDatePreset").value;
+      const isCustom = preset === "CUSTOM";
+      document.getElementById("dirFromWrap").classList.toggle("hidden", !isCustom);
+      document.getElementById("dirToWrap").classList.toggle("hidden", !isCustom);
+      renderLeadsTable();
+    }
+
+    function resetDirectoryFilters() {
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("filterStatus").value = "";
+      document.getElementById("filterPage").value = "ALL";
+      document.getElementById("filterAgent").value = "ALL";
+      document.getElementById("filterDatePreset").value = "ALL";
+      document.getElementById("filterFromDate").value = "";
+      document.getElementById("filterToDate").value = "";
+      document.getElementById("dirFromWrap").classList.add("hidden");
+      document.getElementById("dirToWrap").classList.add("hidden");
+      renderLeadsTable();
+    }
+
+    function getDirectoryDateBounds() {
+      const preset = document.getElementById("filterDatePreset").value;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (preset === "TODAY") return { start: today, end: today };
+      if (preset === "YESTERDAY") {
+        const y = new Date(today);
+        y.setDate(y.getDate() - 1);
+        return { start: y, end: y };
+      }
+      if (preset === "LAST7") {
+        const s = new Date(today);
+        s.setDate(s.getDate() - 6);
+        return { start: s, end: today };
+      }
+      if (preset === "MONTH") {
+        const s = new Date(today.getFullYear(), today.getMonth(), 1);
+        return { start: s, end: today };
+      }
+      if (preset === "CUSTOM") {
+        const f = document.getElementById("filterFromDate").value;
+        const t = document.getElementById("filterToDate").value;
+        let start = null, end = null;
+        if (f) { const p = f.split("-"); start = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+        if (t) { const p = t.split("-"); end = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+        return { start, end };
+      }
+      return { start: null, end: null };
     }
 
     function updateStatusDropdownCounts(baseLeads) {
@@ -1267,9 +1471,31 @@
       const qNorm = normalizeIdentifierClient(q);
       const st = document.getElementById("filterStatus").value;
       const pg = document.getElementById("filterPage").value;
+      const ag = document.getElementById("filterAgent").value;
+      const datePreset = document.getElementById("filterDatePreset").value;
+      const dirBounds = getDirectoryDateBounds();
 
-      const pageAndSearchMatched = cachedLeads.filter(L => {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const preStatusMatched = cachedLeads.filter(L => {
         if (!matchesPageFilter(L.pageSource, pg)) return false;
+
+        if (ag && ag !== "ALL") {
+          const matchAg = (L.firstAgentId === ag) || (L.lastAgentId === ag) || (L.convertedById === ag);
+          if (!matchAg) return false;
+        }
+
+        if (datePreset === "DUE_FOLLOWUP") {
+          const isClosed = L.currentStatus === "Ordered" || L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled";
+          if (isClosed) return false;
+          const fDate = parseDMYDate(L.nextFollowupDate);
+          if (!fDate || fDate > today) return false;
+        } else if (datePreset !== "ALL") {
+          const updDate = parseDMYDate(L.lastUpdatedDateTime);
+          if (!isDateInBounds(updDate, dirBounds)) return false;
+        }
+
         if (q) {
           const cleanLPhone = normalizeIdentifierClient(L.phone) || L.phone;
           const matchPhone = cleanLPhone.toLowerCase().includes((qNorm || q).toLowerCase());
@@ -1280,9 +1506,9 @@
         return true;
       });
 
-      updateStatusDropdownCounts(pageAndSearchMatched);
+      updateStatusDropdownCounts(preStatusMatched);
 
-      const filtered = pageAndSearchMatched.filter(L => {
+      const filtered = preStatusMatched.filter(L => {
         if (st && L.currentStatus !== st) return false;
         return true;
       });
@@ -1293,7 +1519,7 @@
         return;
       }
 
-      tbody.innerHTML = filtered.slice(0, 150).map(L => {
+      tbody.innerHTML = filtered.slice(0, 200).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
           ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
@@ -1309,11 +1535,23 @@
           ? `<span class="tag-uname">@username</span>`
           : (L.prevUsername ? `<span class="tag-uname">was ${L.prevUsername}</span>` : "");
 
+        let followupHtml = L.nextFollowupDate || "-";
+        if (L.nextFollowupDate && L.currentStatus !== "Ordered" && L.currentStatus !== "Not interested" && L.currentStatus !== "Order Cancelled") {
+          const fDate = parseDMYDate(L.nextFollowupDate);
+          if (fDate) {
+            if (fDate < today) {
+              followupHtml += ` <span class="pill pill-no" style="padding:2px 7px; font-size:0.68rem;">Overdue</span>`;
+            } else if (fDate.getTime() === today.getTime()) {
+              followupHtml += ` <span class="pill pill-exist" style="padding:2px 7px; font-size:0.68rem;">Due Today</span>`;
+            }
+          }
+        }
+
         return `<tr class="lead-row" onclick="openLeadFromList('${cleanPhone}')">
           <td><strong>${cleanPhone}</strong>${unameBadge}${cycleBadge}<br><span style="color:var(--muted); font-size:0.8rem;">${L.customerName || "Unnamed Prospect"}</span></td>
           <td>${L.pageSource || '<span style="color:var(--muted);">-</span>'}</td>
           <td><span class="pill ${pillCls}">${L.currentStatus}</span></td>
-          <td>${L.nextFollowupDate || "-"}</td>
+          <td>${followupHtml}</td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.firstKnockDateTime}<br>${L.firstAgentId} - ${L.firstAgentName}</td>
           <td style="font-size:0.8rem; color:var(--muted);">${L.lastUpdatedDateTime}<br>${L.lastAgentId} - ${L.lastAgentName}</td>
         </tr>`;
@@ -1551,6 +1789,28 @@
       };
     }
 
+    function toggleDashStatusCard(statusVal) {
+      const sel = document.getElementById("dashStatusFilter");
+      sel.value = (sel.value === statusVal) ? "" : statusVal;
+      filterDashboardLeadsTable();
+    }
+
+    function syncActiveStatusCardHighlight(selectedSt) {
+      const map = {
+        "New enroll": "stCardNew",
+        "Customer wants time": "stCardTime",
+        "Will be knocked soon": "stCardSoon",
+        "No Response": "stCardNoResp",
+        "Ordered": "stCardOrdered",
+        "Not interested": "stCardNotInt",
+        "Order Cancelled": "stCardCancelled"
+      };
+      Object.keys(map).forEach(st => {
+        const el = document.getElementById(map[st]);
+        if (el) el.classList.toggle("active-st", selectedSt === st);
+      });
+    }
+
     function renderAgentDashboard() {
       if (!currentAgent) return;
       const canSeeAll = hasSupervisorDashboardAccess();
@@ -1565,6 +1825,7 @@
       if (canSeeAll && targetAgentId === "ALL") {
         document.getElementById("dashTitle").textContent = "Team Overview Dashboard — Nagar Bazar & Meena Diaper";
         document.getElementById("dashSubtitle").textContent = "Full team acquisition, worked leads, follow-up touches, and split conversion metrics.";
+        document.getElementById("agentLeadsTitle").textContent = "Team Leads & Activity (Filtered Scope)";
       } else {
         const found = cachedAgents.find(a => a.id === targetAgentId);
         const label = targetAgentId === currentAgent.id
@@ -1593,21 +1854,19 @@
       document.getElementById("dStSoon").textContent = metrics.stCounts["Will be knocked soon"];
       document.getElementById("dStNoResp").textContent = metrics.stCounts["No Response"];
       document.getElementById("dStOrdered").textContent = metrics.stCounts["Ordered"];
-      document.getElementById("dStNo").textContent =
-        metrics.stCounts["Not interested"] + metrics.stCounts["Order Cancelled"];
+      document.getElementById("dStNotInt").textContent = metrics.stCounts["Not interested"];
+      document.getElementById("dStCancelled").textContent = metrics.stCounts["Order Cancelled"];
 
       const adminTeamCard = document.getElementById("adminTeamCard");
-      const agentLeadsCard = document.getElementById("agentLeadsCard");
-
       if (canSeeAll && targetAgentId === "ALL") {
         adminTeamCard.classList.remove("hidden");
-        agentLeadsCard.classList.add("hidden");
         renderAdminComparisonTable(pageFilter, bounds);
       } else {
         adminTeamCard.classList.add("hidden");
-        agentLeadsCard.classList.remove("hidden");
-        renderIndividualLeadsTable(metrics.relatedLeads);
       }
+
+      currentDashRelatedLeads = metrics.relatedLeads || [];
+      filterDashboardLeadsTable();
     }
 
     function renderAdminComparisonTable(pageFilter, bounds) {
@@ -1649,14 +1908,62 @@
       renderAgentDashboard();
     }
 
-    function renderIndividualLeadsTable(leadsList) {
+    function updateDashStatusDropdownCounts(baseLeads) {
+      const counts = {
+        "": baseLeads.length,
+        "New enroll": 0,
+        "Customer wants time": 0,
+        "Will be knocked soon": 0,
+        "No Response": 0,
+        "Ordered": 0,
+        "Not interested": 0,
+        "Order Cancelled": 0
+      };
+
+      baseLeads.forEach(L => {
+        if (Object.prototype.hasOwnProperty.call(counts, L.currentStatus)) {
+          counts[L.currentStatus]++;
+        }
+      });
+
+      const select = document.getElementById("dashStatusFilter");
+      Array.from(select.options).forEach(opt => {
+        const val = opt.value;
+        const baseLabel = val === "" ? "All Lead Statuses" : val;
+        opt.textContent = `${baseLabel} (${counts[val] || 0})`;
+      });
+    }
+
+    function filterDashboardLeadsTable() {
+      const q = document.getElementById("dashLeadSearch").value.trim().toLowerCase();
+      const qNorm = normalizeIdentifierClient(q);
+      const st = document.getElementById("dashStatusFilter").value;
+
+      syncActiveStatusCardHighlight(st);
+
+      const searchMatched = currentDashRelatedLeads.filter(L => {
+        if (!q) return true;
+        const cleanLPhone = normalizeIdentifierClient(L.phone) || L.phone;
+        const matchPhone = cleanLPhone.toLowerCase().includes((qNorm || q).toLowerCase());
+        const matchPrevUname = L.prevUsername && L.prevUsername.toLowerCase().includes(q);
+        const matchName = L.customerName.toLowerCase().includes(q);
+        return matchPhone || matchPrevUname || matchName;
+      });
+
+      updateDashStatusDropdownCounts(searchMatched);
+
+      const filtered = searchMatched.filter(L => {
+        if (st && L.currentStatus !== st) return false;
+        return true;
+      });
+
       const tbody = document.getElementById("agentLeadsBody");
-      if (!leadsList.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:22px;">No leads found for this agent in the selected period.</td></tr>`;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:22px;">No matching leads found in this period/filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = leadsList.slice(0, 150).map(L => {
+      tbody.innerHTML = filtered.slice(0, 200).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
         const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
           ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
