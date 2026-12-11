@@ -146,8 +146,9 @@
     .kpi-box .sub-lbl { font-size: 0.71rem; color: #64748b; display: block; margin-top: 3px; }
     .kpi-box .num { font-size: 1.42rem; font-weight: 700; color: var(--text); text-align: right; white-space: nowrap; }
 
+    /* 8 status cards arranged cleanly in 4x2 grid */
     .status-grid {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px;
     }
     .status-mini {
       background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
@@ -196,9 +197,6 @@
     }
     .dash-table-filters input, .dash-table-filters select { margin-bottom: 0; }
 
-    @media (max-width: 1240px) {
-      .status-grid { grid-template-columns: repeat(4, 1fr); }
-    }
     @media (max-width: 1080px) {
       .kpi-strip, .kpi-strip.kpi-3 { grid-template-columns: repeat(2, 1fr); }
     }
@@ -216,6 +214,7 @@
       display: inline-block; padding: 5px 12px; border-radius: 999px;
       font-size: 0.76rem; font-weight: 600; letter-spacing: 0.02em;
     }
+    .pill-welcome { background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
     .pill-new { background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
     .pill-exist { background: rgba(245,158,11,0.16); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
     .pill-ordered { background: rgba(16,185,129,0.2); color: var(--primary); border: 1px solid rgba(16,185,129,0.35); }
@@ -445,6 +444,7 @@
             <div>
               <label>Customer Lifespan Status <span class="req">*</span></label>
               <select id="leadStatus" onchange="onLeadStatusChange()">
+                <option value="Welcoming message">Welcoming message</option>
                 <option value="New enroll">New enroll</option>
                 <option value="Customer wants time">Customer wants time</option>
                 <option value="Will be knocked soon">Will be knocked soon</option>
@@ -468,6 +468,7 @@
           <label id="leadNoteLabel">Conversation Note (Optional)</label>
           <textarea id="leadNote" rows="3" placeholder="Add product inquiry, size/quantity preference, or cancellation reason..."></textarea>
           <div class="chips">
+            <span class="chip" onclick="addQuickNote('Welcoming message sent')">+ Welcoming message sent</span>
             <span class="chip" onclick="addQuickNote('Price & package details shared')">+ Price shared</span>
             <span class="chip" onclick="addQuickNote('Size & weight guidance requested')">+ Size inquiry</span>
             <span class="chip" onclick="addQuickNote('Customer requested time to confirm')">+ Will confirm later</span>
@@ -499,6 +500,7 @@
           <input type="text" id="filterSearch" placeholder="Search by phone number, @username, or customer name..." oninput="renderLeadsTable()" />
           <select id="filterStatus" onchange="renderLeadsTable()">
             <option value="">All Lifespan Statuses (0)</option>
+            <option value="Welcoming message">Welcoming message (0)</option>
             <option value="New enroll">New enroll (0)</option>
             <option value="Customer wants time">Customer wants time (0)</option>
             <option value="Will be knocked soon">Will be knocked soon (0)</option>
@@ -616,7 +618,7 @@
           <span class="num" id="dStatWorked" style="color:var(--accent)">0</span>
         </div>
         <div class="kpi-box">
-          <div><span class="lbl">Orders Closed</span><span class="sub-lbl" id="dStatOrderSplit">0 own • 0 repeat/other</span></div>
+          <div><span class="lbl">Orders Closed</span><span class="sub-lbl" id="dStatOrderSplit">0 own • 0 rep</span></div>
           <span class="num" id="dStatOrders" style="color:var(--primary)">0</span>
         </div>
         <div class="kpi-box">
@@ -645,8 +647,12 @@
         </div>
       </div>
 
-      <!-- 7 SEPARATE CLICKABLE LIFESPAN STATUS CARDS -->
+      <!-- 8 SEPARATE CLICKABLE LIFESPAN STATUS CARDS (4x2 GRID) -->
       <div class="status-grid">
+        <div class="status-mini" id="stCardWelcome" onclick="toggleDashStatusCard('Welcoming message')" title="Click to filter table by Welcoming message">
+          <span class="s-lbl">Welcoming Msg</span>
+          <span class="s-val" id="dStWelcome" style="color:#c084fc">0</span>
+        </div>
         <div class="status-mini" id="stCardNew" onclick="toggleDashStatusCard('New enroll')" title="Click to filter table by New enroll">
           <span class="s-lbl">New Enroll</span>
           <span class="s-val" id="dStNew" style="color:var(--accent)">0</span>
@@ -714,6 +720,7 @@
           <input type="text" id="dashLeadSearch" placeholder="Search by phone number, @username, or customer name..." oninput="filterDashboardLeadsTable()" />
           <select id="dashStatusFilter" onchange="filterDashboardLeadsTable()">
             <option value="">All Lead Statuses (0)</option>
+            <option value="Welcoming message">Welcoming message (0)</option>
             <option value="New enroll">New enroll (0)</option>
             <option value="Customer wants time">Customer wants time (0)</option>
             <option value="Will be knocked soon">Will be knocked soon (0)</option>
@@ -905,7 +912,6 @@
       }
     }
 
-    // Blank Worked On (Team Lead) or Admin gets All View; assigned agents get only their own page
     function hasFullViewAccess() {
       return Boolean(currentAgent && (currentAgent.role === "Admin" || !String(currentAgent.workedOn || "").trim()));
     }
@@ -1049,7 +1055,6 @@
         pageBadge.classList.add("hidden");
       }
 
-      // Hide Total Database Leads box from restricted page-specific agents
       const topStrip = document.getElementById("topKpiStrip");
       const totalDbBox = document.getElementById("totalDbKpiBox");
       totalDbBox.classList.toggle("hidden", !canAll);
@@ -1100,6 +1105,15 @@
       document.getElementById("phoneInput").focus();
     }
 
+    function getStatusPillClass(status) {
+      if (status === "Ordered") return "pill-ordered";
+      if (status === "Not interested" || status === "Order Cancelled") return "pill-no";
+      if (status === "No Response") return "pill-noresp";
+      if (status === "Welcoming message") return "pill-welcome";
+      if (status === "New enroll") return "pill-new";
+      return "pill-exist";
+    }
+
     function applyLeadToWorkspace(L) {
       updateIdentifierActionUI(L.phone);
       configurePageSourceDropdown(L.pageSource);
@@ -1124,14 +1138,9 @@
           ? `CYCLE #${cycle} (${orderCount} ORDER${orderCount !== 1 ? "S" : ""}) • `
           : (orderCount > 0 ? `${orderCount} ORDER${orderCount !== 1 ? "S" : ""} • ` : "EXISTING PROSPECT • ");
         badge.textContent = `${cyclePrefix}${L.currentStatus.toUpperCase()}`;
-        badge.className = "pill " + (
-          (L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled")
-            ? "pill-no"
-            : (L.currentStatus === "No Response" ? "pill-noresp" : "pill-exist")
-        );
+        badge.className = "pill " + getStatusPillClass(L.currentStatus);
       }
 
-      // Show Start Repeat Order button whenever customer has at least 1 active completed order
       if (isOrdered || orderCount >= 1) {
         repeatBtn.classList.remove("hidden");
       } else {
@@ -1212,7 +1221,7 @@
           document.getElementById("custAge").value = "";
           document.getElementById("custGender").value = "";
           document.getElementById("custChild").value = "";
-          document.getElementById("leadStatus").value = "New enroll";
+          document.getElementById("leadStatus").value = "Welcoming message";
           document.getElementById("historySection").classList.add("hidden");
           syncCancelOptionAndSaveLock();
         } else {
@@ -1299,10 +1308,13 @@
           document.getElementById("leadNote").focus();
           return;
         }
-        const okCancel = confirm(
-          `এই কাস্টমারের বর্তমানে ${currentLeadOrderCount}টি অর্ডার রয়েছে। Order Cancelled করলে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে এবং অর্ডার রিপোর্ট থেকে ১টি অর্ডার কমবে। নিশ্চিত করতে চান?`
-        );
-        if (!okCancel) return;
+
+        const isCancellingUnorderedRepeatCycle = (currentLeadStatusBeforeEdit !== "Ordered");
+        const confirmText = isCancellingUnorderedRepeatCycle
+          ? `সতর্কতা: এই কাস্টমারের বর্তমান রিসাইকেল অর্ডারটি এখনো কনফার্ম হয়নি, তবে তার আগের ${currentLeadOrderCount}টি কমপ্লিটেড অর্ডার রয়েছে। Order Cancelled করলে আগের কমপ্লিটেড অর্ডার থেকে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে (নতুন ইনকোয়ারি ক্লোজ করতে চাইলে 'Not interested' দিন)। আপনি কি নিশ্চিতভাবে আগের অর্ডারটি ক্যানসেল করতে চান?`
+          : `এই কাস্টমারের বর্তমানে ${currentLeadOrderCount}টি অর্ডার রয়েছে। Order Cancelled করলে ১টি অর্ডার কমে ${currentLeadOrderCount - 1}টি হবে এবং অর্ডার রিপোর্ট থেকে ১টি অর্ডার কমবে। নিশ্চিত করতে চান?`;
+
+        if (!confirm(confirmText)) return;
       }
 
       const rawDate = document.getElementById("nextFollowup").value;
@@ -1378,8 +1390,13 @@
           cachedAuditLogs = data.auditLogs || [];
           cachedAgents = data.agents || [];
 
-          document.getElementById("statTodayKnocks").textContent = data.stats.todayKnocks;
-          document.getElementById("statTodayOrders").textContent = data.stats.todayOrders;
+          // Sync top KPI strip directly from the exact same calculation engine as the Dashboard
+          const now = new Date();
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const todayTeamMetrics = computeMetricsForAgent("ALL", "ALL", { start: today, end: today });
+
+          document.getElementById("statTodayKnocks").textContent = todayTeamMetrics.knocks;
+          document.getElementById("statTodayOrders").textContent = todayTeamMetrics.orders;
           document.getElementById("statPending").textContent = data.stats.pendingFollowups;
           if (data.stats.totalLeads !== null && data.stats.totalLeads !== undefined) {
             document.getElementById("statTotal").textContent = data.stats.totalLeads;
@@ -1420,7 +1437,6 @@
       const canAll = hasFullViewAccess();
 
       if (!canAll) {
-        // Restricted agent sees ONLY their own name in the agent filter dropdown
         sel.innerHTML =
           `<option value="ALL">All ${currentAgent.workedOn} Leads</option>` +
           `<option value="${currentAgent.id}">My Leads Only (${currentAgent.id} • ${currentAgent.name})</option>`;
@@ -1500,6 +1516,7 @@
     function updateStatusDropdownCounts(baseLeads) {
       const counts = {
         "": baseLeads.length,
+        "Welcoming message": 0,
         "New enroll": 0,
         "Customer wants time": 0,
         "Will be knocked soon": 0,
@@ -1578,10 +1595,7 @@
 
       tbody.innerHTML = filtered.slice(0, 200).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
-        const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
-          ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
-          (L.currentStatus === "No Response" ? "pill-noresp" :
-          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist")));
+        const pillCls = getStatusPillClass(L.currentStatus);
 
         const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
         const cycle = Number(L.currentCycle || 1);
@@ -1704,6 +1718,7 @@
       let onDateOrders = 0, laterOrders = 0, pending = 0, touches = 0;
 
       const stCounts = {
+        "Welcoming message": 0,
         "New enroll": 0,
         "Customer wants time": 0,
         "Will be knocked soon": 0,
@@ -1719,6 +1734,9 @@
 
       cachedLeads.forEach(L => {
         leadByPhone[L.phone] = L;
+        if (L.prevUsername) {
+          leadByPhone[L.prevUsername] = L;
+        }
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
 
         const knockDate = parseDMYDate(L.firstKnockDateTime);
@@ -1739,6 +1757,7 @@
         if (isCycleReopenLog(noteStr)) return;
 
         const leadRec = leadByPhone[log.phone];
+        const canonicalKey = leadRec ? leadRec.phone : log.phone;
         const leadPage = leadRec ? leadRec.pageSource : "";
         if (!matchesPageFilter(leadPage, pageFilter)) return;
 
@@ -1747,27 +1766,35 @@
 
         if ((isAll || log.agentId === agentId) && inDateRange) {
           touches++;
-          workedPhonesSet[log.phone] = true;
+          workedPhonesSet[canonicalKey] = true;
         }
 
         if (log.newStatus === "Ordered" && log.oldStatus !== "Ordered") {
-          phoneOrderSequence[log.phone] = (phoneOrderSequence[log.phone] || 0) + 1;
-          const seqNum = phoneOrderSequence[log.phone];
+          phoneOrderSequence[canonicalKey] = (phoneOrderSequence[canonicalKey] || 0) + 1;
+          const seqNum = phoneOrderSequence[canonicalKey];
 
           const cycleMatch = noteStr.match(/\[Cycle #(\d+)/i);
+          const orderNumMatch = noteStr.match(/Order #(\d+)/i);
           const cycleNum = cycleMatch ? Number(cycleMatch[1]) : seqNum;
+          const orderNum = orderNumMatch ? Number(orderNumMatch[1]) : seqNum;
 
+          const isFirstEverOrder = (seqNum === 1 && cycleNum === 1 && orderNum === 1);
           const isOwnFirstForCloser = Boolean(leadRec && leadRec.firstAgentId === log.agentId);
-          const isFirstEverOrder = (seqNum === 1 && cycleNum === 1);
-          const countedAsOwn = isAll || (isOwnFirstForCloser && isFirstEverOrder);
+          // In Team Overview (ALL): 1st-time acquisition orders = own, Cycle #2+ repeat orders = rep
+          const countedAsOwn = isAll ? isFirstEverOrder : (isOwnFirstForCloser && isFirstEverOrder);
 
-          lastOrderInfoByPhone[log.phone] = {
+          const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
+          const isSameDay = Boolean(knockDate && tDate && knockDate.getTime() === tDate.getTime());
+
+          if (!lastOrderInfoByPhone[canonicalKey]) lastOrderInfoByPhone[canonicalKey] = [];
+          lastOrderInfoByPhone[canonicalKey].push({
             closerId: log.agentId,
-            countedAsOwn: countedAsOwn
-          };
+            countedAsOwn: countedAsOwn,
+            isSameDay: isSameDay
+          });
 
           if ((isAll || log.agentId === agentId) && inDateRange) {
-            auditedOrderPhones[log.phone] = true;
+            auditedOrderPhones[canonicalKey] = true;
             orders++;
 
             if (countedAsOwn) {
@@ -1776,28 +1803,42 @@
               repeatOrOtherOrders++;
             }
 
-            const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
-            if (knockDate && tDate && knockDate.getTime() === tDate.getTime()) onDateOrders++;
+            if (isSameDay) onDateOrders++;
             else laterOrders++;
           }
         } else if (log.newStatus === "Order Cancelled" || (log.oldStatus === "Ordered" && log.newStatus !== "Ordered")) {
-          if (phoneOrderSequence[log.phone] > 0) {
-            phoneOrderSequence[log.phone] -= 1;
+          if (phoneOrderSequence[canonicalKey] > 0) {
+            phoneOrderSequence[canonicalKey] -= 1;
           }
 
-          const prevOrder = lastOrderInfoByPhone[log.phone];
+          const orderStack = lastOrderInfoByPhone[canonicalKey];
+          const prevOrder = (orderStack && orderStack.length > 0) ? orderStack.pop() : null;
           const affectedAgentId = (prevOrder && prevOrder.closerId) || (leadRec && leadRec.convertedById) || log.agentId;
 
           if ((isAll || affectedAgentId === agentId) && inDateRange) {
             orders = Math.max(0, orders - 1);
             const wasOwn = prevOrder
               ? prevOrder.countedAsOwn
-              : (isAll || Boolean(leadRec && leadRec.firstAgentId === affectedAgentId));
+              : (isAll ? true : Boolean(leadRec && leadRec.firstAgentId === affectedAgentId));
 
             if (wasOwn && ownLeadOrders > 0) {
               ownLeadOrders = Math.max(0, ownLeadOrders - 1);
             } else if (repeatOrOtherOrders > 0) {
               repeatOrOtherOrders = Math.max(0, repeatOrOtherOrders - 1);
+            }
+
+            // Symmetrically decrement Same-day / Later timing counter so Orders === Same + Later always
+            if (prevOrder) {
+              if (prevOrder.isSameDay && onDateOrders > 0) {
+                onDateOrders = Math.max(0, onDateOrders - 1);
+              } else if (!prevOrder.isSameDay && laterOrders > 0) {
+                laterOrders = Math.max(0, laterOrders - 1);
+              }
+            } else {
+              const knockDate = leadRec ? parseDMYDate(leadRec.firstKnockDateTime) : null;
+              const isSameDayCancel = Boolean(knockDate && tDate && knockDate.getTime() === tDate.getTime());
+              if (isSameDayCancel && onDateOrders > 0) onDateOrders = Math.max(0, onDateOrders - 1);
+              else if (laterOrders > 0) laterOrders = Math.max(0, laterOrders - 1);
             }
           }
         }
@@ -1814,7 +1855,8 @@
             orders++;
             workedPhonesSet[L.phone] = true;
             const isRepeatLead = Number(L.currentCycle || 1) > 1 || Number(L.orderCount || 1) > 1;
-            if (isAll || (L.firstAgentId === agentId && !isRepeatLead)) ownLeadOrders++;
+            const countedAsOwn = isAll ? !isRepeatLead : (L.firstAgentId === agentId && !isRepeatLead);
+            if (countedAsOwn) ownLeadOrders++;
             else repeatOrOtherOrders++;
 
             const knockDate = parseDMYDate(L.firstKnockDateTime);
@@ -1824,7 +1866,6 @@
         }
       });
 
-      // Current Status Breakdown & Pending Follow-Ups strictly reflect current owner (lastAgentId || firstAgentId)
       const relatedLeads = [];
       cachedLeads.forEach(L => {
         if (!matchesPageFilter(L.pageSource, pageFilter)) return;
@@ -1872,6 +1913,7 @@
 
     function syncActiveStatusCardHighlight(selectedSt) {
       const map = {
+        "Welcoming message": "stCardWelcome",
         "New enroll": "stCardNew",
         "Customer wants time": "stCardTime",
         "Will be knocked soon": "stCardSoon",
@@ -1924,6 +1966,7 @@
       document.getElementById("dStatTiming").textContent = `${metrics.onDateOrders} same / ${metrics.laterOrders} later`;
       document.getElementById("dStatTouches").textContent = metrics.touches;
 
+      document.getElementById("dStWelcome").textContent = metrics.stCounts["Welcoming message"];
       document.getElementById("dStNew").textContent = metrics.stCounts["New enroll"];
       document.getElementById("dStTime").textContent = metrics.stCounts["Customer wants time"];
       document.getElementById("dStSoon").textContent = metrics.stCounts["Will be knocked soon"];
@@ -1986,6 +2029,7 @@
     function updateDashStatusDropdownCounts(baseLeads) {
       const counts = {
         "": baseLeads.length,
+        "Welcoming message": 0,
         "New enroll": 0,
         "Customer wants time": 0,
         "Will be knocked soon": 0,
@@ -2040,10 +2084,7 @@
 
       tbody.innerHTML = filtered.slice(0, 200).map(L => {
         const cleanPhone = normalizeIdentifierClient(L.phone) || L.phone;
-        const pillCls = L.currentStatus === "Ordered" ? "pill-ordered" :
-          ((L.currentStatus === "Not interested" || L.currentStatus === "Order Cancelled") ? "pill-no" :
-          (L.currentStatus === "No Response" ? "pill-noresp" :
-          (L.currentStatus === "New enroll" ? "pill-new" : "pill-exist")));
+        const pillCls = getStatusPillClass(L.currentStatus);
 
         const orders = Number(L.orderCount || (L.currentStatus === "Ordered" ? 1 : 0));
         const cycle = Number(L.currentCycle || 1);
